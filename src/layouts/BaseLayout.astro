@@ -16,7 +16,7 @@ interface Props {
   /** Subject prefilled in the footer's email link. */
   mailSubject?: string;
 }
-const { lang, page, title, description, ogImage = `/og/home-${lang}.png`, jsonLd, mailSubject } = Astro.props;
+const { lang, page, title, description, ogImage = `/og/${page}-${lang}.png`, jsonLd, mailSubject } = Astro.props;
 const d = dict(lang);
 const site = Astro.site!;
 const canonical = new URL(href(lang, page), site).href;
