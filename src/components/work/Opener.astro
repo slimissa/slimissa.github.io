@@ -1,0 +1,28 @@
+---
+import { type Lang, dict } from '../../lib/i18n';
+import { mailto } from '../../lib/contact';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = dict(lang);
+---
+<section class="open wrap" aria-labelledby="work-title">
+  <h1 id="work-title" class="open__title"><span class="rise"><span>{d.work.title}</span></span></h1>
+  <p class="open__lead"><span class="rise"><span>{d.work.lead}</span></span></p>
+  <div class="open__actions">
+    <a class="btn btn--primary" href={mailto(d.mail.work)}><span>{d.work.ctaMail}</span></a>
+    <a class="btn" href="#cv"><span>{d.work.ctaCv}</span></a>
+  </div>
+</section>
+
+<style>
+  .open { padding-block: var(--space-9) var(--space-8); }
+  .open__title { font: 400 clamp(3.5rem, 9vw, 7.5rem)/0.92 var(--font-display); letter-spacing: -0.02em; }
+  .open__lead {
+    margin-top: var(--space-6); max-width: 40ch;
+    font: 400 clamp(1.1875rem, 1.6vw, 1.3125rem)/1.55 var(--font-sans); color: var(--ink-muted);
+    text-wrap: pretty;
+  }
+  .open__lead .rise > span { animation-delay: 100ms; }
+  .open__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-7); }
+</style>

@@ -1,0 +1,43 @@
+---
+// Education, certifications and activities: three short lists side by side.
+import { type Lang, dict } from '../../lib/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = dict(lang);
+---
+<div class="bg">
+  <section class="bg__col" aria-labelledby="edu-title">
+    <h3 class="bg__title" id="edu-title">{d.work.eduTitle}</h3>
+    <ul class="bg__list">
+      <li><span class="bg__main">{d.edu.eniso}</span><span class="bg__meta">{d.edu.enisoWhere}</span></li>
+      <li><span class="bg__main">{d.edu.prep}</span><span class="bg__meta">{d.edu.prepWhen}</span></li>
+      <li><span class="bg__main">{d.edu.bac}</span></li>
+    </ul>
+  </section>
+  <section class="bg__col" aria-labelledby="cert-title">
+    <h3 class="bg__title" id="cert-title">{d.work.certTitle}</h3>
+    <ul class="bg__list">
+      <li><span class="bg__main">{d.cert.aws}</span></li>
+      <li><span class="bg__main">{d.cert.redhat}</span></li>
+      <li><span class="bg__main">{d.cert.rtes}</span></li>
+    </ul>
+  </section>
+  <section class="bg__col" aria-labelledby="act-title">
+    <h3 class="bg__title" id="act-title">{d.work.actTitle}</h3>
+    <ul class="bg__list">
+      <li><span class="bg__main">{d.act.acm}</span></li>
+      <li><span class="bg__main">{d.act.codeclash}</span></li>
+      <li><span class="bg__main">{d.act.aerotronix}</span></li>
+    </ul>
+  </section>
+</div>
+
+<style>
+  .bg { display: grid; gap: var(--space-7); grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+  .bg__title { font: 600 1rem/1.4 var(--font-sans); padding-bottom: var(--space-3); border-bottom: 1px solid var(--brass); }
+  .bg__list { list-style: none; margin: 0; padding: 0; }
+  .bg__list li { padding-block: var(--space-3); border-bottom: 1px solid var(--line); line-height: 1.55; }
+  .bg__main { display: block; }
+  .bg__meta { display: block; margin-top: var(--space-1); font: 400 0.875rem/1.5 var(--font-mono); color: var(--ink-muted); }
+</style>

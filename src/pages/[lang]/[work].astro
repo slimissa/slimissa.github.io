@@ -1,0 +1,101 @@
+---
+// The Work page: /en/work/ and /fr/parcours/. The recruiter's page, and the calmest on the site.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Opener from '../../components/work/Opener.astro';
+import Section from '../../components/work/Section.astro';
+import Experience from '../../components/work/Experience.astro';
+import TermSheet from '../../components/work/TermSheet.astro';
+import Skills from '../../components/work/Skills.astro';
+import Background from '../../components/work/Background.astro';
+import CvPicker from '../../components/work/CvPicker.astro';
+import { LANGS, PATHS, type Lang, dict, href } from '../../lib/i18n';
+import { EMAIL, GITHUB, LINKEDIN } from '../../lib/contact';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang, work: PATHS.work[lang] } }));
+}
+const lang = Astro.params.lang as Lang;
+const d = dict(lang);
+const w = d.work;
+const site = Astro.site!;
+const url = new URL(href(lang, 'work'), site).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url,
+  name: d.meta.work.title,
+  inLanguage: lang,
+  mainEntity: {
+    '@type': 'Person',
+    name: d.person.name,
+    url: new URL(href(lang, 'home'), site).href,
+    jobTitle: d.person.jobTitle,
+    email: `mailto:${EMAIL}`,
+    address: { '@type': 'PostalAddress', addressLocality: 'Kairouan', addressCountry: 'TN' },
+    alumniOf: [
+      { '@type': 'CollegeOrUniversity', name: 'ENISo, University of Sousse' },
+      { '@type': 'EducationalOrganization', name: 'IPEIM' },
+    ],
+    knowsLanguage: ['ar', 'en', 'fr', 'de'],
+    knowsAbout: ['Backend engineering', 'Application security', 'DevSecOps', 'Systems programming', 'Cryptography', 'Quantitative finance'],
+    sameAs: [GITHUB, LINKEDIN],
+  },
+};
+---
+<BaseLayout lang={lang} page="work" title={d.meta.work.title} description={d.meta.work.desc} jsonLd={jsonLd} mailSubject={d.mail.work}>
+  <Opener lang={lang} />
+
+  <Section id="experience" title={w.expTitle}>
+    <Experience lang={lang} />
+  </Section>
+
+  <Section id="projects" title={w.projTitle} tone="raised">
+    <div class="stack">
+      <TermSheet lang={lang} title={w.qdp.title} body={w.qdp.body} repo="https://github.com/slimissa/market-data-handling"
+        terms={[
+          { label: w.sheet.role, value: w.qdp.role },
+          { label: w.sheet.stack, value: w.qdp.stack },
+          { label: w.sheet.size, value: w.qdp.size },
+          { label: w.sheet.dates, value: w.qdp.dates },
+        ]} />
+      <TermSheet lang={lang} title={w.estore.title} body={w.estore.body}
+        terms={[
+          { label: w.sheet.role, value: w.estore.role },
+          { label: w.sheet.stack, value: w.estore.stack },
+          { label: w.sheet.dates, value: w.estore.dates },
+        ]} />
+      <TermSheet lang={lang} title={w.rag.title} body={w.rag.body}
+        terms={[
+          { label: w.sheet.role, value: w.rag.role },
+          { label: w.sheet.stack, value: w.rag.stack },
+          { label: w.sheet.dates, value: w.rag.dates },
+        ]} />
+    </div>
+  </Section>
+
+  <Section id="systems" title={w.sysTitle}>
+    <p class="lead">{w.sysLead}</p>
+    <div class="stack">
+      <TermSheet lang={lang} title={w.tempusTitle} body={w.tempus} private />
+      <TermSheet lang={lang} title={w.lasshellTitle} body={w.lasshell} private />
+    </div>
+  </Section>
+
+  <Section id="skills" title={w.skillsTitle} tone="raised">
+    <Skills lang={lang} />
+  </Section>
+
+  <Section id="background" title={`${w.eduTitle}, ${w.certTitle.toLowerCase()}, ${w.actTitle.toLowerCase()}`}>
+    <Background lang={lang} />
+  </Section>
+
+  <Section id="cv" title={d.cv.title} tone="raised">
+    <CvPicker lang={lang} />
+  </Section>
+</BaseLayout>
+
+<style>
+  .stack { display: grid; gap: var(--space-5); }
+  .lead { margin-bottom: var(--space-6); color: var(--ink-muted); max-width: 60ch; }
+</style>

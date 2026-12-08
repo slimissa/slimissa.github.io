@@ -1,0 +1,51 @@
+---
+import { type Lang, dict } from '../../lib/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = dict(lang);
+const tracks = [
+  { key: 'General', text: d.cv.general },
+  { key: 'Quant-Backend', text: d.cv.quant },
+  { key: 'Embedded-Systems', text: d.cv.embedded },
+  { key: 'DevSecOps-Security', text: d.cv.devsecops },
+] as const;
+// The page's own language first.
+const langs = (lang === 'en' ? ['EN', 'FR'] : ['FR', 'EN']) as ('EN' | 'FR')[];
+const langName = { EN: d.cv.langEN, FR: d.cv.langFR };
+const file = (key: string, l: string) => `/cv/Mohamed-Salim-Issa_CV_${key}_${l}.pdf`;
+---
+<p class="cv__lead">{d.cv.lead}</p>
+<ul class="cv">
+  {tracks.map((t) => (
+    <li class="cv__row">
+      <div class="cv__what">
+        <h3 class="cv__name">{t.text[0]}</h3>
+        <p class="cv__desc">{t.text[1]}</p>
+      </div>
+      <div class="cv__get">
+        {langs.map((l) => (
+          <a class="btn cv__btn" href={file(t.key, l)} download
+             hreflang={l.toLowerCase()} type="application/pdf"
+             aria-label={d.cv.download.replace('{track}', t.text[0]).replace('{language}', langName[l])}>
+            <span>{langName[l]}</span>
+          </a>
+        ))}
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .cv__lead { color: var(--ink-muted); max-width: 60ch; }
+  .cv { list-style: none; margin: var(--space-6) 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .cv__row {
+    display: grid; gap: var(--space-3) var(--space-6); align-items: center;
+    padding-block: var(--space-5); border-bottom: 1px solid var(--line);
+  }
+  .cv__name { font: 400 1.5rem/1.25 var(--font-display); }
+  .cv__desc { margin-top: var(--space-1); color: var(--ink-muted); }
+  .cv__get { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .cv__btn span::after { content: ' ↓'; }
+  @media (min-width: 720px) { .cv__row { grid-template-columns: 1fr auto; } }
+</style>

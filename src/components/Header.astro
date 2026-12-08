@@ -6,8 +6,8 @@ import { type Lang, type PageKey, dict, href, other } from '../lib/i18n';
 interface Props { lang: Lang; page: PageKey }
 const { lang, page } = Astro.props;
 const d = dict(lang);
-// Pages that exist so far. Work, QuantOS and Research join the menu as they ship (S2 to S4).
-const nav: { key: PageKey; label: string }[] = [];
+// Pages that exist so far. QuantOS and Research join the menu as they ship (S3, S4).
+const nav: { key: PageKey; label: string }[] = [{ key: 'work', label: d.nav.work }];
 ---
 <header class="chrome">
   <Ticker lang={lang} />

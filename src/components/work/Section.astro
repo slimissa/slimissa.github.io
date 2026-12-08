@@ -1,0 +1,23 @@
+---
+// A ledger row: the section title holds the left margin, the content takes the right.
+interface Props { id: string; title: string; tone?: 'plain' | 'raised' }
+const { id, title, tone = 'plain' } = Astro.props;
+---
+<section class:list={['sect', `sect--${tone}`]} aria-labelledby={`${id}-title`} id={id}>
+  <div class="sect__in wrap">
+    <h2 class="sect__title" id={`${id}-title`}>{title}</h2>
+    <div class="sect__body"><slot /></div>
+  </div>
+</section>
+
+<style>
+  .sect { border-top: 1px solid var(--line); scroll-margin-top: var(--space-4); }
+  .sect--raised { background: var(--surface-1); }
+  .sect__in { display: grid; gap: var(--space-5) var(--space-8); padding-block: var(--space-8); }
+  .sect__title { font: 400 2rem/1.15 var(--font-display); letter-spacing: -0.005em; }
+  .sect__body { min-width: 0; }
+  @media (min-width: 960px) {
+    .sect__in { grid-template-columns: minmax(200px, 3fr) 9fr; padding-block: var(--space-9); }
+    .sect__title { position: sticky; top: var(--space-6); align-self: start; }
+  }
+</style>

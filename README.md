@@ -52,12 +52,12 @@ CI runs all of them, plus a link check. Security scanning runs gitleaks, CodeQL,
 
 ```
 design/            design tokens (source of truth)
-public/            files served as they are (favicon, robots.txt, security.txt, og images)
+public/            files served as they are (favicon, robots.txt, security.txt, og images, CV PDFs)
 src/data/          facts register and registry versions
 src/i18n/          English and French dictionaries
-src/lib/           i18n helpers, versions, CSP-hashed inline scripts
-src/components/    header, ticker, footer, theme toggle, home sections
-src/pages/         /en/, /fr/, the root language redirect, and the 404 page
+src/lib/           i18n helpers and page slugs, contact details, versions, CSP-hashed inline scripts
+src/components/    header, ticker, footer, theme toggle, home and work sections
+src/pages/         /en/ and /fr/ (home), /en/work/ and /fr/parcours/, the root redirect, the 404 page
 tools/             token compiler, version fetcher, checkers, OG renderer
 tests/             Playwright tests
 scripts/protect.sh branch protection for main

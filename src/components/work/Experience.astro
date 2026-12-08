@@ -1,0 +1,119 @@
+---
+import { type Lang, dict, rich } from '../../lib/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = dict(lang);
+const w = d.work;
+const BNA_FLUX = 'https://github.com/slimissa/BNA-Flux';
+---
+<figure class="cal" data-cal>
+  <div class="cal__grid" aria-hidden="true">
+    <span class="cal__corner"></span>
+    <span class="cal__month">{w.monthJul}</span>
+    <span class="cal__month">{w.monthAug}</span>
+    <span class="cal__name">{w.m2c.short}</span>
+    <span class="cal__lane"><span class="cal__bar cal__bar--m2c"></span></span>
+    <span class="cal__name">{w.bna.short}</span>
+    <span class="cal__lane"><span class="cal__bar cal__bar--bna"></span></span>
+  </div>
+  <figcaption class="cal__note">{w.overlapNote}</figcaption>
+</figure>
+
+<ol class="jobs">
+  <li class="job">
+    <header class="job__head">
+      <h3 class="job__role">{w.m2c.role}</h3>
+      <p class="job__org">{w.m2c.org}</p>
+      <p class="job__dates" set:html={rich(lang, w.m2c.dates)} />
+    </header>
+    <p class="job__body" set:html={rich(lang, w.m2c.body)} />
+  </li>
+  <li class="job">
+    <header class="job__head">
+      <h3 class="job__role">{w.bna.role}</h3>
+      <p class="job__org">{w.bna.org}</p>
+      <p class="job__dates" set:html={rich(lang, w.bna.dates)} />
+    </header>
+    <div class="job__parts">
+      <div class="part">
+        <h4 class="part__title">{w.bna.fluxTitle}</h4>
+        <p class="job__body" set:html={rich(lang, w.bna.flux)} />
+        <a class="part__repo" href={BNA_FLUX} rel="noopener">{w.repo}<span class="visually-hidden">, {w.bna.fluxTitle}</span></a>
+      </div>
+      <div class="part">
+        <h4 class="part__title">{w.bna.conditionsTitle}</h4>
+        <p class="job__body" set:html={rich(lang, w.bna.conditions)} />
+      </div>
+    </div>
+  </li>
+  <li class="job">
+    <header class="job__head">
+      <h3 class="job__role">{w.freelance.role}</h3>
+    </header>
+    <p class="job__body">{w.freelance.body}</p>
+  </li>
+</ol>
+
+<style>
+  /* The calendar: two months, two lanes. Move2Cloud runs both months, BNA the second; the overlap is the point. */
+  .cal { margin: 0 0 var(--space-8); }
+  .cal__grid {
+    display: grid; grid-template-columns: max-content 1fr 1fr; align-items: center;
+    column-gap: 0; row-gap: var(--space-3);
+    font: 500 0.8125rem/1.4 var(--font-mono); color: var(--ink-dim);
+  }
+  .cal__month { padding: 0 var(--space-3) var(--space-2); border-left: 1px solid var(--line); }
+  .cal__name { padding-right: var(--space-5); color: var(--ink-muted); }
+  .cal__lane {
+    grid-column: 2 / 4; position: relative; height: 14px;
+    background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 50%);
+  }
+  .cal__bar {
+    position: absolute; top: 3px; bottom: 3px; border-radius: var(--radius-hair);
+    background: var(--brass); transform-origin: left center;
+    transition: transform var(--dur-max) var(--ease-settle);
+  }
+  .cal__bar--m2c { left: 0; right: 0; }
+  .cal__bar--bna { left: 50%; right: 0; background: var(--lamp); transition-delay: 240ms; }
+  .cal[data-armed] .cal__bar { transform: scaleX(0); }
+  .cal__note { margin-top: var(--space-4); font: 400 0.9375rem/1.5 var(--font-sans); color: var(--ink-muted); }
+
+  .jobs { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-8); }
+  .job__head { display: grid; gap: var(--space-1) var(--space-5); grid-template-columns: 1fr auto; align-items: baseline; }
+  .job__role { font: 400 1.75rem/1.2 var(--font-display); grid-column: 1; }
+  .job__org { grid-column: 1; color: var(--ink-muted); }
+  .job__dates { grid-column: 2; grid-row: 1; font: 400 0.9375rem/1.4 var(--font-mono); color: var(--ink-muted); white-space: nowrap; }
+  .job__body { margin-top: var(--space-3); max-width: 68ch; line-height: 1.65; }
+  .job__parts { display: grid; gap: var(--space-6); margin-top: var(--space-5); }
+  .part { padding-left: var(--space-5); border-left: 1px solid var(--line); }
+  .part__title { font: 600 1rem/1.4 var(--font-sans); }
+  .part__repo {
+    display: inline-block; margin-top: var(--space-3); padding-block: 10px;
+    color: var(--brass); font: 500 0.9375rem/1.4 var(--font-sans); text-underline-offset: 4px;
+  }
+  .part__repo:hover { color: var(--brass-bright); }
+  @media (max-width: 559px) {
+    .job__head { grid-template-columns: 1fr; }
+    .job__dates { grid-column: 1; grid-row: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cal__bar { transition: none; }
+    .cal[data-armed] .cal__bar { transform: none; }
+  }
+</style>
+
+<script>
+  // The page's one moment of motion: the bars draw in when the calendar scrolls into view.
+  const cal = document.querySelector<HTMLElement>('[data-cal]');
+  if (cal && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const r = cal.getBoundingClientRect();
+    if (r.top > innerHeight * 0.9) {
+      cal.dataset['armed'] = '';
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { delete cal.dataset['armed']; io.disconnect(); }
+      }, { threshold: 0.6 });
+      io.observe(cal);
+    }
+  }
+</script>

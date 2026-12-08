@@ -1,0 +1,24 @@
+---
+import { type Lang, dict } from '../../lib/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = dict(lang).skills;
+const rows = [s.languages, s.systems, s.security, s.devops, s.web, s.quant, s.spoken];
+---
+<dl class="skills">
+  {rows.map(([label, value]) => (
+    <div class="skills__row">
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  .skills { margin: 0; border-top: 1px solid var(--line); }
+  .skills__row { display: grid; gap: var(--space-1) var(--space-6); padding-block: var(--space-4); border-bottom: 1px solid var(--line); }
+  .skills__row dt { font: 500 0.9375rem/1.5 var(--font-sans); color: var(--ink-muted); }
+  .skills__row dd { margin: 0; line-height: 1.6; }
+  @media (min-width: 720px) { .skills__row { grid-template-columns: 200px 1fr; } }
+</style>

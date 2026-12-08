@@ -1,5 +1,5 @@
 ---
-import { type Lang, dict, rich } from '../../lib/i18n';
+import { type Lang, dict, href, rich } from '../../lib/i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -7,7 +7,7 @@ const d = dict(lang);
 const c = d.home.card;
 // href stays null until that page ships; the card then shows "Opening soon" instead of a link.
 const cards = [
-  { title: c.workTitle, line: c.workLine, cta: c.workCta, href: null },
+  { title: c.workTitle, line: c.workLine, cta: c.workCta, href: href(lang, 'work') },
   { title: c.quantosTitle, line: c.quantosLine, cta: c.quantosCta, href: null },
   { title: c.researchTitle, line: c.researchLine, cta: c.researchCta, href: null },
 ] as { title: string; line: string; cta: string; href: string | null }[];
