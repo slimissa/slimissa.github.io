@@ -1,0 +1,51 @@
+# Weekly check of the live site: Lighthouse scores and links. Opens an issue if either fails.
+name: Monitor
+
+on:
+  schedule:
+    - cron: '53 6 * * 3'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  live:
+    name: live
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts
+      - name: Lighthouse on the live pages
+        run: npx lhci autorun --config=lighthouserc.live.json
+      - name: Links on the live pages
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config lychee.toml https://slimissa.github.io/en/ https://slimissa.github.io/fr/
+          fail: true
+
+  report:
+    name: report
+    needs: live
+    if: failure()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh issue create --repo "$REPO" \
+            --title "Live site check failed ($(date -u +%F))" \
+            --body "The weekly check of https://slimissa.github.io failed (Lighthouse below 95 or a broken link). Details: ${RUN_URL}"
