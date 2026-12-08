@@ -7,6 +7,7 @@ const SITE = 'https://slimissa.github.io';
 const PAGES = [
   { en: '', fr: '' },
   { en: 'work/', fr: 'parcours/' },
+  { en: 'quantos/', fr: 'quantos/' },
 ];
 
 /** @param {string} pkg @param {string} file */

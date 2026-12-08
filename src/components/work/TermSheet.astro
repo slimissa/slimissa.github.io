@@ -11,6 +11,8 @@ interface Props {
   repo?: string;
   /** Private project: a badge instead of a repository link, and an email call to action. */
   private?: boolean;
+  /** Badge text for a private project; defaults to "Private, in development". */
+  badge?: string;
 }
 const { lang, title, body, terms = [], repo } = Astro.props;
 const isPrivate = Astro.props.private === true;
@@ -20,7 +22,7 @@ const subject = d.mail.private.replace('{project}', title);
 <article class="sheet">
   <header class="sheet__head">
     <h3 class="sheet__title">{title}</h3>
-    {isPrivate && <p class="sheet__badge">{d.work.privBadge}</p>}
+    {isPrivate && <p class="sheet__badge">{Astro.props.badge ?? d.work.privBadge}</p>}
   </header>
   {terms.length > 0 && (
     <dl class="sheet__terms">

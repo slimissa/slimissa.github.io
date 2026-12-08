@@ -1,0 +1,71 @@
+---
+// One card per public repository: live version from versions.json, status, facts with sources, repository link.
+import { type Lang, dict, rich, shortDate } from '../../lib/i18n';
+import { isNew, repo } from '../../lib/versions';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = dict(lang);
+const q = d.qos;
+const PATTERN = 'https://github.com/slimissa/iso4217/blob/main/RELEASE_PATTERN.md';
+const cards = [
+  { name: 'iso4217', body: q.reg.iso4217 },
+  { name: 'iso3166', body: q.reg.iso3166 },
+  { name: 'iso10383', body: q.reg.iso10383 },
+  { name: 'exchange-calendar', body: q.reg.calendar },
+  { name: 'corporate-actions', body: q.reg.corporate },
+  { name: 'asset-identifiers', body: q.reg.assetids },
+  { name: 'qlf-sentinel', body: q.reg.sentinel },
+].map((c) => {
+  const r = repo(c.name);
+  const state = r.version ? 'live' : c.name === 'qlf-sentinel' ? 'dev' : 'pending';
+  const label = state === 'live' ? d.status.live : state === 'dev' ? d.status.dev : d.status.pending;
+  return { ...c, version: r.version, since: r.since, state, label, fresh: isNew(c.name) };
+});
+const shared = rich(lang, q.shared, { pattern: '\u0000' }).replace(
+  '\u0000',
+  `<a href="${PATTERN}" rel="noopener">${q.patternLink}</a>`,
+);
+---
+<p class="reg__shared" set:html={shared} />
+<ul class="reg">
+  {cards.map((c) => (
+    <li class:list={['card', `is-${c.state}`]}>
+      <div class="card__head">
+        <h3 class="card__name">{c.name}</h3>
+        <p class="card__status">{c.label}</p>
+      </div>
+      {c.version && (
+        <p class="card__ver">
+          <span class="card__v">{c.version}</span>
+          {c.since && <span class="card__since">{q.since.replace('{date}', shortDate(c.since, lang))}</span>}
+          {c.fresh && <span class="card__up"><span aria-hidden="true">▲</span><span class="visually-hidden">{d.ticker.newThisWeek}</span></span>}
+        </p>
+      )}
+      <p class="card__body" set:html={rich(lang, c.body)} />
+      <a class="card__link" href={`https://github.com/slimissa/${c.name}`} rel="noopener">{q.repo}<span class="visually-hidden">, {c.name}</span></a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .reg__shared { max-width: 68ch; color: var(--ink-muted); line-height: 1.65; }
+  .reg__shared :global(a) { color: var(--brass); font-family: var(--font-mono); font-size: 0.9375em; text-underline-offset: 4px; }
+  .reg { list-style: none; margin: var(--space-7) 0 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
+  .card {
+    display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5) var(--space-6);
+    background: var(--surface-0); border: 1px solid var(--line); border-top: 2px solid var(--brass); border-radius: var(--radius-panel);
+  }
+  .card.is-dev, .card.is-pending { border-top-color: var(--line-control); }
+  .card__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-2) var(--space-4); }
+  .card__name { font: 500 1.25rem/1.3 var(--font-mono); }
+  .card__status { font: 500 0.8125rem/1.5 var(--font-sans); color: var(--ink-muted); }
+  .is-live .card__status { color: var(--brass); }
+  .card__ver { display: flex; gap: var(--space-3); align-items: baseline; font: 400 0.9375rem/1.4 var(--font-mono); }
+  .card__v { font-size: 1.5rem; color: var(--ink); }
+  .card__since { color: var(--ink-muted); }
+  .card__up { color: var(--up); }
+  .card__body { line-height: 1.6; }
+  .card__link { margin-top: auto; align-self: start; padding-block: 10px; color: var(--brass); font: 500 0.9375rem/1.4 var(--font-sans); text-underline-offset: 4px; }
+  .card__link:hover { color: var(--brass-bright); }
+</style>

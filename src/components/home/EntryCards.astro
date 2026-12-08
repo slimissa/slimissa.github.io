@@ -8,7 +8,7 @@ const c = d.home.card;
 // href stays null until that page ships; the card then shows "Opening soon" instead of a link.
 const cards = [
   { title: c.workTitle, line: c.workLine, cta: c.workCta, href: href(lang, 'work') },
-  { title: c.quantosTitle, line: c.quantosLine, cta: c.quantosCta, href: null },
+  { title: c.quantosTitle, line: c.quantosLine, cta: c.quantosCta, href: href(lang, 'quantos') },
   { title: c.researchTitle, line: c.researchLine, cta: c.researchCta, href: null },
 ] as { title: string; line: string; cta: string; href: string | null }[];
 ---

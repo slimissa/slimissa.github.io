@@ -83,6 +83,7 @@ export const stamp = (iso: string): string => `${iso.slice(0, 10)} ${iso.slice(1
 export const PATHS = {
   home: { en: '', fr: '' },
   work: { en: 'work', fr: 'parcours' },
+  quantos: { en: 'quantos', fr: 'quantos' },
 } as const satisfies Record<string, Record<Lang, string>>;
 export type PageKey = keyof typeof PATHS;
 export const href = (lang: Lang, page: PageKey): string => {

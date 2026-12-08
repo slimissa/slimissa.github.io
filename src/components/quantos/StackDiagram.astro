@@ -1,0 +1,118 @@
+---
+// The stack, assembled from the ground up: registries, then QLF, then the tools, with qlf-sentinel at the side.
+// Real text and lists, not a picture: a screen reader gets each layer, its parts and their status.
+import { type Lang, dict } from '../../lib/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = dict(lang);
+const s = d.status;
+const q = d.qos;
+type Part = { name: string; state: 'live' | 'dev' | 'planned'; label: string };
+const tools: Part[] = [
+  { name: 'Tempus', state: 'dev', label: s.private },
+  { name: 'LAS_Shell', state: 'dev', label: s.private },
+  { name: 'DeBou', state: 'planned', label: s.privatePlanned },
+];
+const qlf: Part[] = [{ name: 'QLF', state: 'planned', label: s.planned }];
+const registries: Part[] = [
+  { name: 'iso4217', state: 'live', label: s.live },
+  { name: 'iso3166', state: 'live', label: s.live },
+  { name: 'iso10383', state: 'live', label: s.live },
+  { name: 'exchange-calendar', state: 'live', label: s.live },
+  { name: 'corporate-actions', state: 'live', label: s.live },
+  { name: 'asset-identifiers', state: 'dev', label: s.pending },
+];
+const layers = [
+  { key: 'tools', caption: q.stack.tools, parts: tools },
+  { key: 'qlf', caption: q.stack.qlf, parts: qlf },
+  { key: 'registries', caption: q.stack.registries, parts: registries },
+];
+---
+<figure class="stk" data-stk>
+  <div class="stk__main">
+    {layers.map((l) => (
+      <div class:list={['stk__layer', `stk__layer--${l.key}`]}>
+        <ul class="stk__parts">
+          {l.parts.map((p) => (
+            <li class:list={['stk__part', `is-${p.state}`]}>
+              <span class="stk__name">{p.name}</span>
+              <span class="visually-hidden">, {p.label}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="stk__caption">{l.caption}</p>
+      </div>
+    ))}
+  </div>
+  <div class="stk__side">
+    <div class="stk__part is-dev stk__sentinel">
+      <span class="stk__name">qlf-sentinel</span>
+      <span class="visually-hidden">, {s.dev}</span>
+    </div>
+    <p class="stk__caption">{q.stack.sentinel}</p>
+  </div>
+  <figcaption class="stk__legend">{q.legend}</figcaption>
+</figure>
+
+<style>
+  .stk { margin: 0; display: grid; gap: var(--space-5); }
+  .stk__main { display: grid; gap: var(--space-4); }
+  .stk__layer { display: grid; gap: var(--space-2); }
+  .stk__parts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+  .stk__part {
+    display: flex; align-items: center; justify-content: center; min-height: 56px; padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--line-control); border-radius: var(--radius-hair);
+    font: 500 0.9375rem/1.3 var(--font-mono); text-align: center; overflow-wrap: anywhere;
+  }
+  .stk__part.is-live { border-color: var(--brass); background: color-mix(in srgb, var(--brass) 14%, transparent); }
+  .stk__part.is-planned { border-style: dashed; color: var(--ink-muted); }
+  .stk__layer--qlf .stk__part { min-height: 64px; font-size: 1.0625rem; }
+  /* Six registries side by side on wide screens: the foundation reads as one course of bricks. */
+  .stk__layer--registries .stk__parts { grid-template-columns: repeat(auto-fit, minmax(min(104px, 100%), 1fr)); }
+  .stk__layer--registries .stk__part { font-size: 0.8125rem; padding-inline: var(--space-1); overflow-wrap: normal; }
+  .stk__caption { font: 400 0.875rem/1.5 var(--font-sans); color: var(--ink-muted); }
+  .stk__side { display: grid; gap: var(--space-2); align-content: start; }
+  .stk__sentinel { min-height: 56px; }
+  .stk__legend { grid-column: 1 / -1; font: 400 0.875rem/1.5 var(--font-sans); color: var(--ink-dim); }
+  @media (min-width: 960px) {
+    .stk { grid-template-columns: 1fr 200px; column-gap: var(--space-5); }
+    .stk__side { grid-template-rows: 1fr auto; }
+    .stk__sentinel { writing-mode: vertical-rl; min-height: 0; height: 100%; padding: var(--space-4) var(--space-2); }
+    /* The watchdog looks across every layer: a hairline from the sentinel into the stack. */
+    .stk__side { position: relative; }
+    .stk__side::before {
+      content: ''; position: absolute; left: calc(-1 * var(--space-5)); top: 50%; width: var(--space-5);
+      border-top: 1px dashed var(--ink-dim);
+    }
+  }
+
+  /* Assembly: the ground first, then each layer settles on top; the sentinel arrives last. */
+  .stk[data-armed] :is(.stk__layer, .stk__side) { opacity: 0; transform: translateY(18px); }
+  .stk[data-armed] .stk__side { transform: translateX(18px); }
+  .stk :is(.stk__layer, .stk__side) {
+    transition: opacity var(--dur-settle) var(--ease-settle), transform var(--dur-settle) var(--ease-settle);
+  }
+  .stk__layer--registries { transition-delay: 0ms; }
+  .stk__layer--qlf { transition-delay: 220ms; }
+  .stk__layer--tools { transition-delay: 440ms; }
+  .stk__side { transition-delay: 700ms; }
+  @media (prefers-reduced-motion: reduce) {
+    .stk :is(.stk__layer, .stk__side) { transition: none; }
+    .stk[data-armed] :is(.stk__layer, .stk__side) { opacity: 1; transform: none; }
+  }
+</style>
+
+<script>
+  // Armed only when the diagram starts below the fold, so nobody sees it disappear.
+  const stk = document.querySelector<HTMLElement>('[data-stk]');
+  if (stk && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    if (stk.getBoundingClientRect().top > innerHeight * 0.85) {
+      stk.dataset['armed'] = '';
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { delete stk.dataset['armed']; io.disconnect(); }
+      }, { threshold: 0.35 });
+      io.observe(stk);
+    }
+  }
+</script>

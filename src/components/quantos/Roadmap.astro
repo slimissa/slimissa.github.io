@@ -1,0 +1,31 @@
+---
+import { type Lang, dict } from '../../lib/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = dict(lang);
+const cols = [
+  { key: 'live', title: d.status.live, items: ['iso4217', 'iso3166', 'iso10383', 'exchange-calendar', 'corporate-actions'] },
+  { key: 'dev', title: d.status.dev, items: ['qlf-sentinel', 'Tempus', 'LAS_Shell', `asset-identifiers (${d.status.pending.toLowerCase()})`] },
+  { key: 'planned', title: d.status.planned, items: ['QLF', 'fin-conventions', 'settlement-calendar', 'DeBou'] },
+];
+---
+<div class="road">
+  {cols.map((c) => (
+    <div class:list={['road__col', `is-${c.key}`]}>
+      <h3 class="road__title">{c.title}</h3>
+      <ul class="road__list">
+        {c.items.map((i) => <li>{i}</li>)}
+      </ul>
+    </div>
+  ))}
+</div>
+
+<style>
+  .road { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
+  .road__title { font: 600 1rem/1.4 var(--font-sans); padding-bottom: var(--space-3); border-bottom: 2px solid var(--brass); }
+  .is-dev .road__title { border-bottom-style: solid; border-bottom-color: var(--ink-muted); }
+  .is-planned .road__title { border-bottom-style: dashed; border-bottom-color: var(--ink-dim); }
+  .road__list { list-style: none; margin: 0; padding: 0; }
+  .road__list li { padding-block: var(--space-3); border-bottom: 1px solid var(--line); font: 400 0.9375rem/1.5 var(--font-mono); }
+</style>

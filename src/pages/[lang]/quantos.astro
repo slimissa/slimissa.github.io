@@ -1,0 +1,101 @@
+---
+// QuantOS (project): /en/quantos/ and /fr/quantos/. For partners and contributors:
+// what exists today, what is planned, and how to join.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Section from '../../components/work/Section.astro';
+import TermSheet from '../../components/work/TermSheet.astro';
+import StackDiagram from '../../components/quantos/StackDiagram.astro';
+import Registries from '../../components/quantos/Registries.astro';
+import Roadmap from '../../components/quantos/Roadmap.astro';
+import { LANGS, type Lang, dict, href } from '../../lib/i18n';
+import { GITHUB, mailto } from '../../lib/contact';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const d = dict(lang);
+const q = d.qos;
+const site = Astro.site!;
+
+const repos = ['iso4217', 'iso3166', 'iso10383', 'exchange-calendar', 'corporate-actions', 'asset-identifiers', 'qlf-sentinel'];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  url: new URL(href(lang, 'quantos'), site).href,
+  name: d.meta.quantos.title,
+  description: d.meta.quantos.desc,
+  inLanguage: lang,
+  author: { '@type': 'Person', name: d.person.name, url: new URL(href(lang, 'home'), site).href, sameAs: [GITHUB] },
+  hasPart: repos.map((r) => ({ '@type': 'SoftwareSourceCode', name: r, codeRepository: `https://github.com/slimissa/${r}` })),
+};
+---
+<BaseLayout lang={lang} page="quantos" title={d.meta.quantos.title} description={d.meta.quantos.desc} jsonLd={jsonLd} mailSubject={d.mail.quantos}>
+  <section class="open wrap" aria-labelledby="qos-title">
+    <h1 id="qos-title" class="open__title"><span class="rise"><span>{q.title}</span></span></h1>
+    <p class="open__lead"><span class="rise"><span>{q.lead}</span></span></p>
+    <p class="open__principle">{q.principle}</p>
+    <div class="open__actions">
+      <a class="btn btn--primary" href={mailto(d.mail.quantos)}><span>{q.ctaPartner}</span></a>
+      <a class="btn" href="#registries"><span>{q.ctaRegistries}</span></a>
+    </div>
+  </section>
+
+  <Section id="stack" title={q.stackTitle}>
+    <p class="lead">{q.stackLead}</p>
+    <StackDiagram lang={lang} />
+  </Section>
+
+  <Section id="registries" title={q.regTitle} tone="raised">
+    <Registries lang={lang} />
+  </Section>
+
+  <Section id="private" title={q.privTitle}>
+    <p class="lead">{q.privLead}</p>
+    <div class="stack">
+      <TermSheet lang={lang} title={d.work.tempusTitle} body={d.work.tempus} private />
+      <TermSheet lang={lang} title={d.work.lasshellTitle} body={d.work.lasshell} private />
+      <TermSheet lang={lang} title={q.debouTitle} body={q.debou} private badge={d.status.privatePlanned} />
+    </div>
+  </Section>
+
+  <Section id="planned" title={q.planTitle} tone="raised">
+    <ul class="plan">
+      <li>{q.plan.qlf}</li>
+      <li>{q.plan.finconv}</li>
+      <li>{q.plan.settlement}</li>
+    </ul>
+  </Section>
+
+  <Section id="students" title={q.studentsTitle}>
+    <p class="statement">{q.students}</p>
+  </Section>
+
+  <Section id="roadmap" title={q.roadTitle} tone="raised">
+    <p class="lead">{q.roadLead}</p>
+    <Roadmap lang={lang} />
+  </Section>
+
+  <Section id="partners" title={q.partnersTitle}>
+    <p class="statement">{q.partners}</p>
+    <a class="btn btn--primary partners__cta" href={mailto(d.mail.quantos)}><span>{q.ctaPartner}</span></a>
+  </Section>
+</BaseLayout>
+
+<style>
+  .open { padding-block: var(--space-9) var(--space-8); }
+  .open__title { font: 400 clamp(3rem, 8vw, 7rem)/0.95 var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
+  .open__lead { margin-top: var(--space-6); max-width: 52ch; font: 400 clamp(1.1875rem, 1.6vw, 1.3125rem)/1.55 var(--font-sans); color: var(--ink-muted); text-wrap: pretty; }
+  .open__lead .rise > span { animation-delay: 100ms; }
+  .open__principle {
+    margin-top: var(--space-6); padding-left: var(--space-5); border-left: 2px solid var(--brass); max-width: 40ch;
+    font: italic 400 clamp(1.25rem, 2vw, 1.5rem)/1.4 var(--font-italic);
+  }
+  .open__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-7); }
+  .lead { margin-bottom: var(--space-6); color: var(--ink-muted); max-width: 60ch; }
+  .stack { display: grid; gap: var(--space-5); }
+  .plan { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .plan li { padding-block: var(--space-4); border-bottom: 1px dashed var(--line-control); max-width: 72ch; line-height: 1.6; }
+  .statement { font: 400 clamp(1.25rem, 2vw, 1.5rem)/1.45 var(--font-sans); max-width: 40ch; }
+  .partners__cta { margin-top: var(--space-6); }
+</style>

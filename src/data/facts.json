@@ -32,6 +32,7 @@
     "F34": { "label": "LAS_Shell version", "text": { "en": "v0.5.0", "fr": "v0.5.0" }, "source": "LAS_Shell README (private); confirmed by Mohamed, 2026-12-08", "asOf": "2026-12-08" },
     "F35": { "label": "LAS_Shell tests", "value": 508, "source": "LAS_Shell README (private), 5 documented skips; confirmed by Mohamed, 2026-12-08", "asOf": "2026-12-08" },
     "F36": { "label": "LAS_Shell documented test skips", "value": 5, "source": "LAS_Shell README (private); confirmed by Mohamed, 2026-12-08", "asOf": "2026-12-08" },
+    "F37": { "label": "Continents covered by exchange-calendar", "value": 6, "source": "exchange-calendar README (registry 2.43.0)", "asOf": "2026-12-08" },
     "F41": { "label": "Mersenne-64 primes in the pool", "value": 8, "source": "CAGOULE README, \"What is CAGOULE?\"", "asOf": "2026-12-08" },
     "F42": { "label": "Diffusion matrix size", "text": { "en": "16×16", "fr": "16×16" }, "source": "CAGOULE README, \"What is CAGOULE?\"", "asOf": "2026-12-08" },
     "F43": { "label": "Instructions saved by Mersenne reduction", "value": 41, "suffix": "%", "source": "CV_General_EN, Research", "asOf": "2026-12-07" },
