@@ -1,0 +1,49 @@
+---
+import { type Lang, dict } from '../lib/i18n';
+interface Props { lang: Lang }
+const d = dict(Astro.props.lang);
+---
+<button class="theme" type="button" data-theme-toggle data-to-light={d.theme.toLight} data-to-dark={d.theme.toDark} aria-label={d.theme.toLight}>
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+    <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"></path>
+  </svg>
+</button>
+
+<style>
+  .theme {
+    width: 44px; height: 44px; display: inline-grid; place-items: center;
+    border: 1px solid var(--line-control); border-radius: var(--radius-pill);
+    background: transparent; color: var(--ink); cursor: pointer;
+    transition: color var(--dur-quick) linear, border-color var(--dur-quick) linear, transform var(--dur-settle) var(--ease-settle);
+  }
+  .theme:hover { color: var(--brass); border-color: var(--brass); transform: rotate(180deg); }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const label = () => {
+    if (!btn) return;
+    const light = root.dataset.theme === 'light';
+    btn.setAttribute('aria-label', (light ? btn.dataset.toDark : btn.dataset.toLight) ?? '');
+  };
+  label();
+  btn?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+    const apply = () => {
+      root.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch { /* storage may be off */ }
+      label();
+    };
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!document.startViewTransition || still) { apply(); return; }
+    // "Lights on": the new theme opens as a circle from the button.
+    const r = btn.getBoundingClientRect();
+    root.style.setProperty('--tx', `${r.left + r.width / 2}px`);
+    root.style.setProperty('--ty', `${r.top + r.height / 2}px`);
+    root.classList.add('theme-switching');
+    const vt = document.startViewTransition(apply);
+    vt.finished.finally(() => root.classList.remove('theme-switching'));
+  });
+</script>

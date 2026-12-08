@@ -1,0 +1,103 @@
+---
+import { type Lang, dict, plain, stamp } from '../lib/i18n';
+import { generatedAt, isLive } from '../lib/versions';
+
+interface Props { lang: Lang; subject?: string }
+const { lang } = Astro.props;
+const d = dict(lang);
+const subject = Astro.props.subject ?? d.mail.home;
+const EMAIL = 'slimissabara@gmail.com';
+const mailto = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}`;
+const dataLine = isLive ? plain(lang, d.footer.dataAsOf, { date: stamp(generatedAt) }) : plain(lang, d.footer.dataStale, { date: stamp(generatedAt) });
+const year = new Date(generatedAt).getUTCFullYear();
+---
+<footer class="foot">
+  <section class="talk wrap" aria-labelledby="talk-title">
+    <div class="talk__text">
+      <h2 id="talk-title" class="talk__title">{d.contact.title}</h2>
+      <p class="talk__lead">{d.contact.lead}</p>
+    </div>
+    <div class="talk__actions">
+      <a class="btn btn--primary" href={mailto}><span>{d.contact.email}</span></a>
+      <button class="btn" type="button" data-copy={EMAIL} data-copied={d.contact.copied} data-failed={d.contact.copyFailed}><span data-copy-label>{d.contact.copy}</span></button>
+      <a class="btn" href="https://www.linkedin.com/in/mohamed-salim-issa-a8536a365/" rel="me noopener"><span>{d.contact.linkedin}</span></a>
+      <a class="btn" href="https://github.com/slimissa" rel="me noopener"><span>{d.contact.github}</span></a>
+    </div>
+  </section>
+  <div class="foot__bar">
+    <div class="foot__row wrap">
+      <p class="foot__data">{dataLine}</p>
+      <button class="audit" type="button" data-audit-toggle aria-pressed="false" aria-describedby="audit-hint" data-on={d.footer.auditOn} data-off={d.footer.auditOff}>
+        {d.footer.audit} <kbd>A</kbd>
+      </button>
+      <p id="audit-hint" class="visually-hidden">{d.footer.auditHint}</p>
+      <p>{d.footer.built}</p>
+      <p>{plain(lang, d.footer.copyright, { year })}</p>
+    </div>
+  </div>
+  <p class="visually-hidden" role="status" aria-live="polite" data-announce></p>
+</footer>
+
+<style>
+  .foot { border-top: 1px solid var(--line); }
+  .talk {
+    display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-8);
+    align-items: flex-end; justify-content: space-between;
+    padding-block: var(--space-9) var(--space-8);
+  }
+  .talk__text { flex: 1 1 420px; min-width: 0; }
+  .talk__title { font: 400 clamp(3rem, 6vw, 4.5rem)/1 var(--font-display); letter-spacing: -0.015em; }
+  .talk__lead { margin-top: var(--space-4); max-width: 52ch; color: var(--ink-muted); }
+  .talk__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .foot__bar { border-top: 1px solid var(--line); }
+  .foot__row {
+    display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); align-items: center; justify-content: space-between;
+    padding-block: var(--space-4); font-size: 0.8125rem; line-height: 1.5; color: var(--ink-dim);
+  }
+  .foot__data { font-family: var(--font-mono); }
+  .audit {
+    min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3);
+    border: 1px solid var(--line-control); border-radius: var(--radius-hair); background: transparent;
+    color: var(--ink-muted); font: 500 0.8125rem/1 var(--font-sans); cursor: pointer;
+  }
+  .audit[aria-pressed='true'] { color: var(--brass); border-color: var(--brass); }
+  kbd { font: 500 0.6875rem/1 var(--font-mono); border: 1px solid var(--line); border-radius: var(--radius-hair); padding: 3px 5px; }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const announce = (msg: string) => {
+    const el = document.querySelector<HTMLElement>('[data-announce]');
+    if (el) el.textContent = msg;
+  };
+
+  // Audit mode: every number shows its source. Button or the A key; remembered for this visit.
+  const btn = document.querySelector<HTMLButtonElement>('[data-audit-toggle]');
+  const setAudit = (on: boolean, say: boolean) => {
+    root.dataset.audit = on ? 'on' : 'off';
+    btn?.setAttribute('aria-pressed', String(on));
+    try { sessionStorage.setItem('audit', on ? 'on' : 'off'); } catch { /* storage may be off */ }
+    if (say && btn) announce((on ? btn.dataset.on : btn.dataset.off) ?? '');
+  };
+  setAudit(root.dataset.audit === 'on', false);
+  btn?.addEventListener('click', () => setAudit(root.dataset.audit !== 'on', true));
+  document.addEventListener('keydown', (e) => {
+    if (e.key.toLowerCase() !== 'a' || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    const t = e.target as HTMLElement | null;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    setAudit(root.dataset.audit !== 'on', true);
+  });
+
+  // Copy the email address.
+  const copy = document.querySelector<HTMLButtonElement>('[data-copy]');
+  copy?.addEventListener('click', async () => {
+    const label = copy.querySelector<HTMLElement>('[data-copy-label]');
+    try {
+      await navigator.clipboard.writeText(copy.dataset.copy ?? '');
+      if (label) label.textContent = copy.dataset.copied ?? '';
+      announce(copy.dataset.copied ?? '');
+    } catch {
+      announce(copy.dataset.failed ?? '');
+    }
+  });
+</script>

@@ -1,0 +1,58 @@
+---
+import Ticker from './Ticker.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { type Lang, type PageKey, dict, href, other } from '../lib/i18n';
+
+interface Props { lang: Lang; page: PageKey }
+const { lang, page } = Astro.props;
+const d = dict(lang);
+// Pages that exist so far. Work, QuantOS and Research join the menu as they ship (S2 to S4).
+const nav: { key: PageKey; label: string }[] = [];
+---
+<header class="chrome">
+  <Ticker lang={lang} />
+  <nav class="nav wrap" aria-label={d.nav.main}>
+    <a class="nav__name link-quiet" href={href(lang, 'home')} aria-current={page === 'home' ? 'page' : undefined}>{d.person.name}</a>
+    <div class="nav__links">
+      {nav.map((n) => (
+        <a class="nav__link" href={href(lang, n.key)} aria-current={page === n.key ? 'page' : undefined}>{n.label}</a>
+      ))}
+      <a class="nav__lang" href={href(other(lang), page)} hreflang={other(lang)} lang={other(lang)} aria-label={d.lang.aria} data-lang-switch={other(lang)}>{d.lang.switch}</a>
+      <ThemeToggle lang={lang} />
+    </div>
+  </nav>
+</header>
+
+<style>
+  .chrome { view-transition-name: chrome; position: relative; z-index: 10; }
+  .nav {
+    display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6);
+    align-items: center; justify-content: space-between;
+    padding-block: var(--space-4);
+  }
+  .nav__name {
+    font: 400 1.375rem/1.3 var(--font-display);
+    letter-spacing: -0.005em;
+  }
+  .nav__links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6); }
+  .nav__link {
+    color: var(--ink); text-decoration: none; font: 500 0.9375rem/1.25 var(--font-sans);
+    padding: 12px 0 4px; border-bottom: 1px solid transparent;
+    transition: border-color var(--dur-quick) linear;
+  }
+  .nav__link:hover, .nav__link[aria-current='page'] { border-bottom-color: var(--brass); color: var(--ink); }
+  .nav__lang {
+    display: inline-grid; place-items: center; min-width: 44px; min-height: 44px;
+    color: var(--ink-muted); text-decoration: none; font: 500 0.8125rem/1 var(--font-mono); letter-spacing: 0.04em;
+  }
+  .nav__lang:hover { color: var(--brass); }
+</style>
+
+<script>
+  // Remember an explicit language choice so the root page (/) sends this visitor back to it.
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]')) {
+    a.addEventListener('click', () => {
+      try { localStorage.setItem('lang', a.dataset.langSwitch ?? ''); } catch { /* storage may be off */ }
+    });
+  }
+</script>

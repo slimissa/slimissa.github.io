@@ -1,0 +1,131 @@
+---
+import { type Lang, dict, factText, factSource, plain } from '../lib/i18n';
+import { repo, isNew } from '../lib/versions';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = dict(lang);
+
+type Quote = { sym: string; val: string; note?: string; up?: boolean; src?: string };
+const age = (n: number) => (n === 0 ? d.ticker.today : n === 1 ? d.ticker.oneDayAgo : plain(lang, d.ticker.daysAgo, { n }));
+const reg = (name: string, sym: string): Quote => {
+  const r = repo(name);
+  return r.version
+    ? { sym, val: r.version, note: age(r.pushed_days_ago), up: isNew(name) }
+    : { sym, val: d.ticker.pending };
+};
+const tests = (id: string, sym: string): Quote => ({
+  sym, val: plain(lang, d.ticker.tests, { n: factText(id, lang) }), src: factSource(id),
+});
+
+const quotes: Quote[] = [
+  reg('iso3166', 'ISO3166'),
+  { ...reg('exchange-calendar', 'EXCHANGE-CALENDAR'), note: plain(lang, d.ticker.exchanges) },
+  reg('iso4217', 'ISO4217'),
+  reg('iso10383', 'ISO10383'),
+  reg('corporate-actions', 'CORPORATE-ACTIONS'),
+  reg('asset-identifiers', 'ASSET-IDENTIFIERS'),
+  { ...reg('cagoule', 'CAGOULE'), note: d.ticker.research },
+  tests('F35', 'LAS_SHELL'),
+  tests('F33', 'TEMPUS'),
+  tests('F11', 'QUANT PIPELINE'),
+  tests('F12', 'BNA'),
+];
+// Registries with a new version first, so the freshest news opens the tape.
+quotes.sort((a, b) => Number(!!b.up) - Number(!!a.up));
+---
+<section class="ticker" aria-label={d.ticker.aria} data-ticker>
+  <div class="ticker__window">
+    <ul class="ticker__track" data-ticker-track>
+      {[0, 1].map((copy) => quotes.map((q) => (
+        <li class="q" aria-hidden={copy === 1 ? 'true' : undefined}>
+          <span class="q__sym">{q.sym}</span>
+          <span class={q.src ? 'q__val fig' : 'q__val'} data-src={q.src}>{q.val}</span>
+          {q.up && <span class="q__up" title={d.ticker.newThisWeek}>▲<span class="visually-hidden"> {d.ticker.newThisWeek}</span></span>}
+          {q.note && <span class="q__note">{q.note}</span>}
+        </li>
+      )))}
+    </ul>
+  </div>
+  <button class="ticker__pause" type="button" data-ticker-pause aria-pressed="false" aria-label={d.ticker.pause} data-pause={d.ticker.pause} data-play={d.ticker.play}>
+    <svg class="icon-pause" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1" width="3" height="10" fill="currentColor"></rect><rect x="7" y="1" width="3" height="10" fill="currentColor"></rect></svg>
+    <svg class="icon-play" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"></path></svg>
+  </button>
+</section>
+
+<style>
+  .ticker {
+    display: flex; align-items: stretch; height: 34px;
+    background: var(--surface-1); border-bottom: 1px solid var(--line);
+    font: 500 0.8125rem/1 var(--font-mono); font-variant-numeric: tabular-nums;
+    animation: ticker-in var(--dur-settle) var(--ease-settle) 500ms both;
+  }
+  @keyframes ticker-in { from { opacity: 0; } }
+  .ticker__window {
+    flex: 1; min-width: 0; overflow: hidden; display: flex; align-items: center;
+    mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+  }
+  .ticker__track {
+    list-style: none; margin: 0; padding: 0 0 0 var(--space-6);
+    display: flex; gap: var(--space-6); white-space: nowrap; width: max-content;
+    animation: tick var(--tick-dur, 80s) linear infinite;
+  }
+  .ticker:hover .ticker__track,
+  .ticker:focus-within .ticker__track,
+  .ticker[data-paused='true'] .ticker__track { animation-play-state: paused; }
+  @keyframes tick { to { transform: translateX(-50%); } }
+  .q { display: inline-flex; gap: var(--space-2); align-items: baseline; }
+  .q__sym { color: var(--ink); }
+  .q__val { color: var(--ink-muted); }
+  .q__up { color: var(--up); }
+  .q__note { color: var(--ink-dim); }
+  .ticker__pause {
+    flex: none; width: 44px; display: grid; place-items: center;
+    border: 0; border-left: 1px solid var(--line); background: transparent;
+    color: var(--ink-muted); cursor: pointer;
+  }
+  .ticker__pause:hover { color: var(--brass); }
+  .icon-play { display: none; }
+  .ticker[data-paused='true'] .icon-play { display: block; }
+  .ticker[data-paused='true'] .icon-pause { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker { height: auto; }
+    .ticker__window { mask-image: none; }
+    .ticker__track { animation: none; flex-wrap: wrap; row-gap: var(--space-2); padding-block: var(--space-2); width: auto; }
+    .ticker__track > [aria-hidden='true'] { display: none; }
+    .ticker__pause { display: none; }
+  }
+</style>
+
+<script>
+  // Constant speed whatever the content width, and continuity across page loads:
+  // the tape resumes where it would be, as if it never stopped while you navigated.
+  const SPEED = 40; // px per second
+  const box = document.querySelector<HTMLElement>('[data-ticker]');
+  const track = document.querySelector<HTMLElement>('[data-ticker-track]');
+  const btn = document.querySelector<HTMLButtonElement>('[data-ticker-pause]');
+  const store = {
+    get: (k: string) => { try { return sessionStorage.getItem(k); } catch { return null; } },
+    set: (k: string, v: string) => { try { sessionStorage.setItem(k, v); } catch { /* storage may be off */ } },
+  };
+  const setPaused = (p: boolean) => {
+    if (!box || !btn) return;
+    box.dataset.paused = String(p);
+    btn.setAttribute('aria-pressed', String(p));
+    btn.setAttribute('aria-label', (p ? btn.dataset.play : btn.dataset.pause) ?? '');
+    store.set('tickerPaused', String(p));
+  };
+  const sync = () => {
+    if (!track) return;
+    const dur = Math.max(30, track.scrollWidth / 2 / SPEED);
+    track.style.setProperty('--tick-dur', `${dur}s`);
+    let t0 = Number(store.get('tickerT0'));
+    if (!t0) { t0 = Date.now(); store.set('tickerT0', String(t0)); }
+    track.style.animationDelay = `-${((Date.now() - t0) / 1000) % dur}s`;
+  };
+  if (track && box && btn) {
+    setPaused(store.get('tickerPaused') === 'true');
+    btn.addEventListener('click', () => setPaused(box.dataset.paused !== 'true'));
+    document.fonts.ready.then(sync);
+  }
+</script>
