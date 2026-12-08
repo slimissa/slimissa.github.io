@@ -7,7 +7,25 @@ export type Lang = (typeof LANGS)[number];
 export const isLang = (x: unknown): x is Lang => x === 'en' || x === 'fr';
 export const other = (lang: Lang): Lang => (lang === 'en' ? 'fr' : 'en');
 
-const dicts: Record<Lang, Dict> = { en, fr };
+/**
+ * French typography, applied once to the French dictionary so the source stays easy to edit:
+ * a no-break space before ":" and a narrow no-break space before ";", "?" and "!", so the mark
+ * never starts a line; the same inside « guillemets ».
+ */
+const frTypo = (s: string): string =>
+  s
+    .replace(/ :/g, '\u00A0:')
+    .replace(/ ([;?!])/g, '\u202F$1')
+    .replace(/« /g, '«\u00A0')
+    .replace(/ »/g, '\u00A0»');
+const deepMap = <T,>(o: T, f: (s: string) => string): T =>
+  (typeof o === 'string'
+    ? f(o)
+    : Array.isArray(o)
+      ? o.map((x) => deepMap(x, f))
+      : Object.fromEntries(Object.entries(o as object).map(([k, v]) => [k, deepMap(v, f)]))) as T;
+
+const dicts: Record<Lang, Dict> = { en, fr: deepMap(fr, frTypo) };
 export const dict = (lang: Lang): Dict => dicts[lang];
 
 type Fact = {

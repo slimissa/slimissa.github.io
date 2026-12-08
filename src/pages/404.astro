@@ -3,9 +3,10 @@
 // A tiny script puts the visitor's language first, judged from the URL they asked for.
 import { Font } from 'astro:assets';
 import '../styles/global.css';
-import { en } from '../i18n/en';
-import { fr } from '../i18n/fr';
-import { href } from '../lib/i18n';
+import { dict, href } from '../lib/i18n';
+
+const en = dict('en');
+const fr = dict('fr');
 import { LOST_INIT, allowInline } from '../lib/inline';
 
 const init = allowInline(Astro, LOST_INIT);

@@ -2,9 +2,11 @@
 // The root sends visitors to their language: a saved choice first, then the browser's
 // languages, then English. Without JavaScript, the two links below do the same job.
 import '../styles/global.css';
-import { en } from '../i18n/en';
-import { fr } from '../i18n/fr';
 import { ROOT_REDIRECT, allowInline } from '../lib/inline';
+import { dict } from '../lib/i18n';
+
+const en = dict('en');
+const fr = dict('fr');
 
 const init = allowInline(Astro, ROOT_REDIRECT);
 ---
