@@ -34,3 +34,14 @@ if (errors.length) {
 const unused = Object.keys(facts).filter((id) => !used.has(id));
 console.log(`facts: ${Object.keys(facts).length} in the register, ${used.size} used, all sourced.`);
 if (unused.length) console.log(`  not used yet: ${unused.join(' ')}`);
+
+// A fact read from a registry README names the release it was read from. When the live version has
+// moved on, the number may have too: warn (CI shows it) without failing, so someone re-reads it.
+const versions = JSON.parse(readFileSync('src/data/versions.json', 'utf8')).repos ?? {};
+for (const [id, f] of Object.entries(facts)) {
+  const m = /^(\S+) README.*\(registry (\d+\.\d+\.\d+)\)/.exec(f.source);
+  const live = m && versions[m[1]]?.version;
+  if (live && live !== `v${m[2]}`) {
+    console.log(`::warning title=Fact ${id} may be stale::${id} was read from ${m[1]} ${m[2]}; the registry is now at ${live}. Re-read it and update src/data/facts.json.`);
+  }
+}
