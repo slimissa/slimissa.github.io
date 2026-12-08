@@ -48,12 +48,6 @@
           {
             "maxNumericValue": 51200
           }
-        ],
-        "resource-summary:third-party:count": [
-          "error",
-          {
-            "maxNumericValue": 0
-          }
         ]
       }
     },

@@ -4,7 +4,7 @@
 # Needs the GitHub CLI, signed in as the repository owner.
 #
 # What it sets:
-#   - these checks must pass: CI (verify, browser, lighthouse, links) and Security (secrets, codeql, workflows)
+#   - these checks must pass: CI (verify, browser, engines, lighthouse, links) and Security (secrets, codeql, workflows)
 #   - no force-push, no deletion of main, linear history, conversations resolved
 #   - enforce_admins is off: as the owner you can still push the session patches straight to main;
 #     GitHub notes the bypass, and CI still runs on the pushed commits.
@@ -24,6 +24,7 @@ gh api -X PUT "repos/${repo}/branches/main/protection" \
       "browser",
       "lighthouse",
       "links",
+      "engines",
       "secrets",
       "codeql (javascript-typescript)",
       "codeql (actions)",

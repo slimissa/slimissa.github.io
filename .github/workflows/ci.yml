@@ -82,8 +82,7 @@ jobs:
           path: playwright-report
           retention-days: 7
 
-  # Firefox (the owner's browser) and WebKit (Safari). Reported, not yet required by branch
-  # protection: once it has run green for a while, add "engines" to scripts/protect.sh.
+  # Firefox (the owner's browser) and WebKit (Safari), required by branch protection (scripts/protect.sh).
   engines:
     name: engines
     needs: verify
