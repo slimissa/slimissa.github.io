@@ -49,6 +49,14 @@ const nav: { key: PageKey; label: string }[] = [
     color: var(--ink-muted); text-decoration: none; font: 500 0.8125rem/1 var(--font-mono); letter-spacing: 0.04em;
   }
   .nav__lang:hover { color: var(--brass); }
+  /* Phones: the links take their own row and never wrap, so the header keeps one height
+     whether the web font has loaded or not (no layout shift). */
+  @media (max-width: 719px) {
+    .nav__links { width: 100%; flex-wrap: nowrap; justify-content: space-between; gap: var(--space-3); }
+  }
+  @media (max-width: 399px) {
+    .nav__link { font-size: 0.875rem; }
+  }
 </style>
 
 <script>
