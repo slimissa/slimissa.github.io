@@ -21,12 +21,12 @@
     "og": "node tools/make-og.mjs"
   },
   "dependencies": {
-    "@astrojs/sitemap": "3.7.6",
+    "@astrojs/sitemap": "3.7.7",
     "@fontsource/ibm-plex-mono": "5.3.0",
     "@fontsource/ibm-plex-sans": "5.3.0",
     "@fontsource/libre-caslon-display": "5.3.0",
     "@fontsource/libre-caslon-text": "5.3.0",
-    "astro": "7.4.13",
+    "astro": "7.4.14",
     "sharp": "0.35.5"
   },
   "devDependencies": {
