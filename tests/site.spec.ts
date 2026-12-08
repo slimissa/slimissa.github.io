@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const PAGES = ['/en/', '/fr/', '/en/work/', '/fr/parcours/', '/404.html'];
+const PAGES = ['/en/', '/fr/', '/en/work/', '/fr/parcours/', '/en/quantos/', '/fr/quantos/', '/404.html'];
 const THEMES = ['dark', 'light'] as const;
 
 /** Fails on any console error, including Content-Security-Policy violations. */
@@ -47,12 +47,13 @@ test('home: lang, hreflang, canonical and JSON-LD are right in both languages', 
 });
 
 test('no phone number on any page, and QuantOS is described as a project', async ({ page }) => {
-  for (const path of ['/en/', '/fr/', '/en/work/', '/fr/parcours/']) {
+  for (const path of ['/en/', '/fr/', '/en/work/', '/fr/parcours/', '/en/quantos/', '/fr/quantos/']) {
     await page.goto(path);
     const text = (await page.locator('body').innerText()).toLowerCase();
     expect(text).not.toMatch(/\+216|\b\d{2}[ .]?\d{3}[ .]?\d{3}\b/); // no phone number, in any spacing
     // "startup" is allowed once on Work, for the freelance client; never next to QuantOS.
     expect(text).not.toMatch(/quantos[^.]*\b(startup|company|inc\.|customers|funding)\b/);
+    expect(text).not.toMatch(/asset-identifiers-data|nsi-bna|v3\.2\.0/);
     for (const word of ['company', 'customers', 'funding', 'cto']) {
       expect(text).not.toMatch(new RegExp(`\\b${word}\\b`));
     }
@@ -139,4 +140,36 @@ test('work: private projects have no repository link and offer an email instead'
     await expect(sheet.locator('a[href*="github.com"]')).toHaveCount(0);
     await expect(sheet.locator('a[href^="mailto:"]')).toHaveAttribute('href', new RegExp(`subject=${encodeURIComponent(name)}`));
   }
+});
+
+test('quantos: reachable from the nav and the home card, in both languages', async ({ page }) => {
+  await page.goto('/en/');
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'QuantOS' }).click();
+  await expect(page).toHaveURL(/\/en\/quantos\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('QuantOS (project)');
+  await page.getByRole('link', { name: /lire cette page en français/i }).click();
+  await expect(page).toHaveURL(/\/fr\/quantos\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('QuantOS (projet)');
+});
+
+test('quantos: seven repository cards with live data, and the release pattern is linked', async ({ page }) => {
+  await page.goto('/en/quantos/');
+  const cards = page.locator('#registries li');
+  await expect(cards).toHaveCount(7);
+  for (const name of ['iso4217', 'iso3166', 'iso10383', 'exchange-calendar', 'corporate-actions', 'asset-identifiers', 'qlf-sentinel']) {
+    await expect(page.locator(`#registries a[href="https://github.com/slimissa/${name}"]`)).toHaveCount(1);
+  }
+  await expect(page.locator('#registries a[href$="iso4217/blob/main/RELEASE_PATTERN.md"]')).toHaveCount(1);
+  await expect(cards.filter({ hasText: 'asset-identifiers' })).toContainText('Built, release pending');
+  await expect(cards.filter({ hasText: 'qlf-sentinel' })).toContainText('In development');
+});
+
+test('quantos: private projects have no repository link and offer an email instead', async ({ page }) => {
+  await page.goto('/en/quantos/');
+  for (const name of ['Tempus', 'LAS_Shell', 'DeBou']) {
+    const sheet = page.locator('#private article', { has: page.getByRole('heading', { name, exact: true }) });
+    await expect(sheet.locator('a[href*="github.com"]')).toHaveCount(0);
+    await expect(sheet.locator('a[href^="mailto:"]')).toHaveCount(1);
+  }
+  await expect(page.locator('#private article', { hasText: 'DeBou' })).toContainText('Private, planned');
 });

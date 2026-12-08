@@ -6,7 +6,9 @@
         "/en/",
         "/fr/",
         "/en/work/",
-        "/fr/parcours/"
+        "/fr/parcours/",
+        "/en/quantos/",
+        "/fr/quantos/"
       ],
       "numberOfRuns": 3,
       "settings": {
