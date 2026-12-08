@@ -1,0 +1,40 @@
+{
+  "name": "slimissa.github.io",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Personal website of Mohamed Salim Issa",
+  "engines": {
+    "node": ">=22.23.4 <23"
+  },
+  "scripts": {
+    "tokens": "node tools/build-tokens.mjs",
+    "versions": "node tools/fetch-versions.mjs",
+    "prebuild": "npm run tokens && npm run versions",
+    "dev": "npm run tokens && astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check && node tools/check-facts.mjs && node tools/check-i18n.mjs",
+    "test:html": "html-validate \"dist/**/*.html\"",
+    "test:a11y": "playwright test",
+    "test:lighthouse": "lhci autorun",
+    "og": "node tools/make-og.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.6",
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource/ibm-plex-sans": "5.3.0",
+    "@fontsource/libre-caslon-display": "5.3.0",
+    "@fontsource/libre-caslon-text": "5.3.0",
+    "astro": "7.4.13",
+    "sharp": "0.35.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@lhci/cli": "0.16.1",
+    "@playwright/test": "1.65.2",
+    "html-validate": "11.22.1",
+    "typescript": "6.0.3"
+  }
+}

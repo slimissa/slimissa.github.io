@@ -1,0 +1,4 @@
+Contact: mailto:slimissabara@gmail.com
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en, fr
+Canonical: https://slimissa.github.io/.well-known/security.txt
