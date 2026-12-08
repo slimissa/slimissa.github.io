@@ -2,11 +2,18 @@
 import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
+const SITE = 'https://slimissa.github.io';
+// Page slugs per language, as in src/lib/i18n.ts (PATHS), with the trailing slash.
+const PAGES = [
+  { en: '', fr: '' },
+  { en: 'work/', fr: 'parcours/' },
+];
+
 /** @param {string} pkg @param {string} file */
 const fsrc = (pkg, file) => `./node_modules/@fontsource/${pkg}/files/${file}`;
 
 export default defineConfig({
-  site: 'https://slimissa.github.io',
+  site: SITE,
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'auto' },
   compressHTML: true,
@@ -15,8 +22,19 @@ export default defineConfig({
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
   integrations: [
     sitemap({
-      i18n: { defaultLocale: 'en', locales: { en: 'en', fr: 'fr' } },
-      filter: (page) => !page.endsWith('/404/') && page !== 'https://slimissa.github.io/',
+      filter: (page) => !page.endsWith('/404/') && page !== `${SITE}/`,
+      // EN and FR slugs differ (/en/work/ and /fr/parcours/), so the alternates are listed by hand.
+      serialize(item) {
+        const pair = PAGES.find((p) => item.url === `${SITE}/en/${p.en}` || item.url === `${SITE}/fr/${p.fr}`);
+        if (pair) {
+          item.links = [
+            { lang: 'en', url: `${SITE}/en/${pair.en}` },
+            { lang: 'fr', url: `${SITE}/fr/${pair.fr}` },
+            { lang: 'x-default', url: `${SITE}/en/${pair.en}` },
+          ];
+        }
+        return item;
+      },
     }),
   ],
   fonts: [

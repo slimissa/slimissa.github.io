@@ -79,6 +79,13 @@ export const shortDate = (iso: string, lang: Lang): string => months[lang].forma
 /** "2026-12-07 23:45 UTC" from an ISO timestamp, identical in both languages. */
 export const stamp = (iso: string): string => `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
 
-export const PATHS = { home: '' } as const;
+/** Each page's slug per language. French slugs are French words, so the URL reads naturally. */
+export const PATHS = {
+  home: { en: '', fr: '' },
+  work: { en: 'work', fr: 'parcours' },
+} as const satisfies Record<string, Record<Lang, string>>;
 export type PageKey = keyof typeof PATHS;
-export const href = (lang: Lang, page: PageKey): string => `/${lang}/${PATHS[page] ? PATHS[page] + '/' : ''}`;
+export const href = (lang: Lang, page: PageKey): string => {
+  const slug = PATHS[page][lang];
+  return `/${lang}/${slug ? slug + '/' : ''}`;
+};

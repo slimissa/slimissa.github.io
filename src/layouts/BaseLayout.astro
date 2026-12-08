@@ -13,8 +13,10 @@ interface Props {
   description: string;
   ogImage?: string;
   jsonLd?: Record<string, unknown>;
+  /** Subject prefilled in the footer's email link. */
+  mailSubject?: string;
 }
-const { lang, page, title, description, ogImage = `/og/home-${lang}.png`, jsonLd } = Astro.props;
+const { lang, page, title, description, ogImage = `/og/home-${lang}.png`, jsonLd, mailSubject } = Astro.props;
 const d = dict(lang);
 const site = Astro.site!;
 const canonical = new URL(href(lang, page), site).href;
@@ -63,7 +65,7 @@ const themeInit = allowInline(Astro, THEME_INIT);
     <main id="main">
       <slot />
     </main>
-    <Footer lang={lang} />
+    <Footer lang={lang} {...(mailSubject ? { subject: mailSubject } : {})} />
     <div class="sweep" aria-hidden="true"></div>
   </body>
 </html>

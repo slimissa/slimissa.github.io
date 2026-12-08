@@ -4,6 +4,7 @@ import Hero from '../../components/home/Hero.astro';
 import EntryCards from '../../components/home/EntryCards.astro';
 import ReleaseBoard from '../../components/home/ReleaseBoard.astro';
 import { LANGS, type Lang, dict } from '../../lib/i18n';
+import { EMAIL, GITHUB, LINKEDIN } from '../../lib/contact';
 
 export function getStaticPaths() {
   return LANGS.map((lang) => ({ params: { lang } }));
@@ -19,11 +20,11 @@ const jsonLd = {
   url: new URL(`/${lang}/`, site).href,
   image: new URL('/og/home-en.png', site).href,
   jobTitle: d.person.jobTitle,
-  email: 'mailto:slimissabara@gmail.com',
+  email: `mailto:${EMAIL}`,
   address: { '@type': 'PostalAddress', addressLocality: 'Kairouan', addressCountry: 'TN' },
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'ENISo, University of Sousse' },
   knowsLanguage: ['ar', 'en', 'fr', 'de'],
-  sameAs: ['https://github.com/slimissa', 'https://www.linkedin.com/in/mohamed-salim-issa-a8536a365/'],
+  sameAs: [GITHUB, LINKEDIN],
 };
 ---
 <BaseLayout lang={lang} page="home" title={d.meta.home.title} description={d.meta.home.desc} jsonLd={jsonLd}>
