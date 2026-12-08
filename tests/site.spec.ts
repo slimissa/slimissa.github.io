@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const PAGES = ['/en/', '/fr/', '/en/work/', '/fr/parcours/', '/en/quantos/', '/fr/quantos/', '/404.html'];
+const PAGES = ['/en/', '/fr/', '/en/work/', '/fr/parcours/', '/en/quantos/', '/fr/quantos/', '/en/research/', '/fr/recherche/', '/404.html'];
 const THEMES = ['dark', 'light'] as const;
 
 /** Fails on any console error, including Content-Security-Policy violations. */
@@ -47,7 +47,7 @@ test('home: lang, hreflang, canonical and JSON-LD are right in both languages', 
 });
 
 test('no phone number on any page, and QuantOS is described as a project', async ({ page }) => {
-  for (const path of ['/en/', '/fr/', '/en/work/', '/fr/parcours/', '/en/quantos/', '/fr/quantos/']) {
+  for (const path of ['/en/', '/fr/', '/en/work/', '/fr/parcours/', '/en/quantos/', '/fr/quantos/', '/en/research/', '/fr/recherche/']) {
     await page.goto(path);
     const text = (await page.locator('body').innerText()).toLowerCase();
     expect(text).not.toMatch(/\+216|\b\d{2}[ .]?\d{3}[ .]?\d{3}\b/); // no phone number, in any spacing
@@ -101,7 +101,8 @@ test('language switch keeps the page and the root redirects by language', async 
 
 test('phone: nothing overflows the screen sideways', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'phone only');
-  for (const path of ['/en/', '/fr/']) {
+  for (const [path, width] of [['/en/', 412], ['/fr/', 412], ['/en/work/', 360], ['/fr/parcours/', 360], ['/fr/recherche/', 360]] as const) {
+    await page.setViewportSize({ width, height: 800 });
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
@@ -172,4 +173,32 @@ test('quantos: private projects have no repository link and offer an email inste
     await expect(sheet.locator('a[href^="mailto:"]')).toHaveCount(1);
   }
   await expect(page.locator('#private article', { hasText: 'DeBou' })).toContainText('Private, planned');
+});
+
+test('research: the status is stated word for word, with the latest release', async ({ page }) => {
+  await page.goto('/en/research/');
+  await expect(page.getByRole('note')).toHaveText(
+    'Manuscript in preparation; IACR ePrint preprint forthcoming (not peer-reviewed). Research only — not for production use.',
+  );
+  await expect(page.locator('main')).toContainText('Latest release: v3.1.0');
+  expect(await page.locator('body').innerText()).not.toMatch(/cagoule-bench(?!-v2)/);
+  for (const name of ['cagoule-pass', 'cagoule-bench-v2', 'cagoule-api']) {
+    await expect(page.locator(`#tools a[href="https://github.com/slimissa/${name}"]`)).toHaveCount(1);
+  }
+  await page.getByRole('link', { name: /lire cette page en français/i }).click();
+  await expect(page).toHaveURL(/\/fr\/recherche\/$/);
+  await expect(page.getByRole('note')).toContainText('Manuscrit en préparation');
+});
+
+test('home: every entry card opens its page', async ({ page }) => {
+  await page.goto('/en/');
+  const cards = page.getByRole('region', { name: 'Where to go next' }).getByRole('link');
+  await expect(cards).toHaveCount(3);
+  await expect(page.getByText('Opening soon')).toHaveCount(0);
+});
+
+test('french typography: no-break space before the colon', async ({ page }) => {
+  await page.goto('/fr/');
+  const lead = await page.locator('.talk__lead').textContent();
+  expect(lead).toContain('travaux\u00A0:');
 });

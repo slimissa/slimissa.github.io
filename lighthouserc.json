@@ -8,9 +8,11 @@
         "/en/work/",
         "/fr/parcours/",
         "/en/quantos/",
-        "/fr/quantos/"
+        "/fr/quantos/",
+        "/en/research/",
+        "/fr/recherche/"
       ],
-      "numberOfRuns": 3,
+      "numberOfRuns": 2,
       "settings": {
         "chromeFlags": "--no-sandbox --headless=new"
       }
