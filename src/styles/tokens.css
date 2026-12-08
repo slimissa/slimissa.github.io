@@ -1,0 +1,150 @@
+/* Generated from design/tokens.json by tools/build-tokens.mjs. Do not edit by hand. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-0: #14100D;
+  --surface-1: #1C1713;
+  --surface-2: #26201A;
+  --line: #3A3128;
+  --line-control: var(--ink-dim);
+  --ink: #F1EADF;
+  --ink-muted: #B9AD9C;
+  --ink-dim: #998C7A;
+  --brass: #C9A45C;
+  --brass-bright: #DDBB75;
+  --on-brass: #14100D;
+  --lamp: #3F8467;
+  --lamp-glow: rgba(231, 196, 120, 0.16);
+  --duo-high: var(--brass);
+  --duo-low: var(--surface-0);
+  --up: #5BC98F;
+  --down: #EE7F72;
+  --focus-ring: var(--brass);
+  --shadow-raised: 0 1px 0 rgba(255, 240, 210, 0.05) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.7);
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --surface-0: #E9ECE3;
+  --surface-1: #F4F5EF;
+  --surface-2: #FBFBF8;
+  --line: #C9CEBF;
+  --line-control: var(--ink-dim);
+  --ink: #191C16;
+  --ink-muted: #474D42;
+  --ink-dim: #5C6357;
+  --brass: #7E5F1C;
+  --brass-bright: #664C14;
+  --on-brass: #FFFFFF;
+  --lamp: #2B5E49;
+  --lamp-glow: rgba(126, 95, 28, 0.10);
+  --duo-high: #E4D6B0;
+  --duo-low: #2B2418;
+  --up: #1B7046;
+  --down: #AE3A2F;
+  --focus-ring: var(--brass);
+  --shadow-raised: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 18px 40px -28px rgba(25, 28, 22, 0.35);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 160px;
+  --radius-hair: 2px;
+  --radius-panel: 6px;
+  --radius-pill: 999px;
+  --dur-quick: 180ms;
+  --dur-base: 320ms;
+  --dur-settle: 560ms;
+  --dur-flap: 60ms;
+  --dur-max: 1200ms;
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+  --font-display: var(--ff-display), "Libre Caslon Display", "Libre Caslon Text", Georgia, serif;
+  --font-sans: var(--ff-sans), "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: var(--ff-mono), "IBM Plex Mono", ui-monospace, monospace;
+  --font-italic: var(--ff-italic), "Libre Caslon Text", Georgia, serif;
+}
+.t-masthead {
+  font-family: var(--font-display);
+  font-size: 128px;
+  line-height: 0.92;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.t-display-1 {
+  font-family: var(--font-display);
+  font-size: 72px;
+  line-height: 76px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+.t-display-2 {
+  font-family: var(--font-display);
+  font-size: 48px;
+  line-height: 54px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.t-figure {
+  font-family: var(--font-display);
+  font-size: 96px;
+  line-height: 1;
+  font-weight: 400;
+}
+.t-display-3 {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 38px;
+  font-weight: 400;
+}
+.t-lead {
+  font-family: var(--font-sans);
+  font-size: 21px;
+  line-height: 32px;
+  font-weight: 400;
+}
+.t-body {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 28px;
+  font-weight: 400;
+}
+.t-body-sm {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 400;
+}
+.t-label {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.t-button {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.t-data {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.t-data-sm {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
