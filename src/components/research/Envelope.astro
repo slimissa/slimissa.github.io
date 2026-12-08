@@ -1,0 +1,90 @@
+---
+// The default-mode pipeline as nested boxes: a standard envelope around a research core.
+// If the core fails, the envelope still holds; the drawing says so by construction.
+import { type Lang, dict } from '../../lib/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const f = dict(lang).res.fig;
+---
+<figure class="env" data-env>
+  <div class="env__flow">
+    <ol class="env__keys">
+      <li class="env__node">{f.password}</li>
+      <li class="env__step">{f.kdf}</li>
+      <li class="env__node">{f.keys}</li>
+    </ol>
+    <div class="env__wrap">
+      <p class="env__in">{f.plaintext}</p>
+      <div class="env__envelope">
+        <p class="env__label env__label--std">{f.envelope}</p>
+        <div class="env__core">
+          <p class="env__label env__label--core">{f.core}</p>
+          <ol class="env__stages">
+            <li>{f.primes}</li>
+            <li>{f.matrix}</li>
+            <li>{f.sbox}</li>
+            <li>{f.ctr}</li>
+          </ol>
+        </div>
+      </div>
+      <p class="env__out">{f.ciphertext}</p>
+    </div>
+  </div>
+  <figcaption class="env__cap">{f.caption}</figcaption>
+</figure>
+
+<style>
+  .env { margin: var(--space-7) 0 0; }
+  .env__flow { display: grid; gap: var(--space-5); }
+  .env__keys { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font: 400 0.875rem/1.4 var(--font-mono); }
+  .env__keys li + li::before { content: '→'; margin-right: var(--space-2); color: var(--ink-dim); }
+  .env__node { color: var(--ink); }
+  .env__step { color: var(--ink-muted); }
+  .env__wrap { display: grid; gap: var(--space-3); justify-items: start; }
+  .env__in, .env__out { font: 400 0.875rem/1.4 var(--font-mono); color: var(--ink-muted); }
+  .env__in::after { content: ' ↓'; }
+  .env__out::before { content: '↓ '; }
+  .env__envelope {
+    position: relative; width: 100%; padding: var(--space-6) var(--space-5) var(--space-5);
+    border: 2px solid var(--brass); border-radius: var(--radius-panel);
+    background: color-mix(in srgb, var(--brass) 6%, transparent);
+  }
+  .env__core {
+    padding: var(--space-5); border: 1px dashed var(--ink-dim); border-radius: var(--radius-hair);
+    background: var(--surface-0);
+  }
+  .env__label { font: 500 0.8125rem/1.4 var(--font-sans); margin-bottom: var(--space-4); }
+  .env__label--std { color: var(--brass); position: absolute; top: calc(-0.7em - 1px); left: var(--space-4); margin: 0; padding-inline: var(--space-2); background: var(--surface-0); }
+  .env__label--core { color: var(--ink-muted); }
+  .env__stages { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); counter-reset: st; }
+  .env__stages li {
+    padding: var(--space-3); border: 1px solid var(--line-control); border-radius: var(--radius-hair);
+    font: 500 0.875rem/1.35 var(--font-mono); text-align: center;
+  }
+  .env__cap { margin-top: var(--space-4); font: 400 0.875rem/1.5 var(--font-sans); color: var(--ink-dim); max-width: 64ch; }
+
+  /* One moment: the envelope seals around the core. */
+  .env__envelope { clip-path: inset(-1.5em -2px -2px -2px); transition: clip-path 900ms var(--ease-settle); }
+  .env[data-armed] .env__envelope { clip-path: inset(-1.5em 100% -2px -2px); }
+  .env__core { transition: opacity var(--dur-settle) var(--ease-settle) 500ms; }
+  .env[data-armed] .env__core { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .env__envelope, .env__core { transition: none; }
+    .env[data-armed] .env__envelope { clip-path: none; }
+    .env[data-armed] .env__core { opacity: 1; }
+  }
+</style>
+
+<script>
+  const env = document.querySelector<HTMLElement>('[data-env]');
+  if (env && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    if (env.getBoundingClientRect().top > innerHeight * 0.85) {
+      env.dataset['armed'] = '';
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { delete env.dataset['armed']; io.disconnect(); }
+      }, { threshold: 0.2 });
+      io.observe(env);
+    }
+  }
+</script>

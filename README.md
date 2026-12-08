@@ -56,8 +56,8 @@ public/            files served as they are (favicon, robots.txt, security.txt, 
 src/data/          facts register and registry versions
 src/i18n/          English and French dictionaries
 src/lib/           i18n helpers and page slugs, contact details, versions, CSP-hashed inline scripts
-src/components/    header, ticker, footer, theme toggle, and the home, work and quantos sections
-src/pages/         home, /en/work/ and /fr/parcours/, /en/quantos/ and /fr/quantos/, the root redirect, the 404 page
+src/components/    header, ticker, footer, theme toggle, and the home, work, quantos and research sections
+src/pages/         home, quantos, [slug] (work/parcours, research/recherche), the root redirect, the 404 page
 tools/             token compiler, version fetcher, checkers, OG renderer
 tests/             Playwright tests
 scripts/protect.sh branch protection for main

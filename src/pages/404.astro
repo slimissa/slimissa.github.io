@@ -5,6 +5,7 @@ import { Font } from 'astro:assets';
 import '../styles/global.css';
 import { en } from '../i18n/en';
 import { fr } from '../i18n/fr';
+import { href } from '../lib/i18n';
 import { LOST_INIT, allowInline } from '../lib/inline';
 
 const init = allowInline(Astro, LOST_INIT);
@@ -29,11 +30,13 @@ const init = allowInline(Astro, LOST_INIT);
           <h1 id="lost-en" class="lost__code">{en.err.code}</h1>
           <p class="lost__body">{en.err.body}</p>
           <a class="btn btn--primary" href="/en/">{en.err.home}</a>
+          <p class="lost__or">{en.err.or} <a href={href('en', 'work')}>{en.nav.work}</a> · <a href={href('en', 'quantos')}>{en.nav.quantos}</a> · <a href={href('en', 'research')}>{en.nav.research}</a></p>
         </section>
         <section class="lost__lang lost__lang--fr" lang="fr" aria-labelledby="lost-fr">
           <h1 id="lost-fr" class="lost__code">{fr.err.code}</h1>
           <p class="lost__body">{fr.err.body}</p>
           <a class="btn" href="/fr/">{fr.err.home}</a>
+          <p class="lost__or">{fr.err.or} <a href={href('fr', 'work')}>{fr.nav.work}</a> · <a href={href('fr', 'quantos')}>{fr.nav.quantos}</a> · <a href={href('fr', 'research')}>{fr.nav.research}</a></p>
         </section>
       </div>
     </main>
@@ -50,4 +53,6 @@ const init = allowInline(Astro, LOST_INIT);
     border-top: 1px solid var(--brass); padding-top: var(--space-3);
   }
   .lost__body { font: 400 clamp(1.75rem, 3.2vw, 2.5rem)/1.2 var(--font-display); max-width: 22ch; }
+  .lost__or { margin-top: var(--space-4); color: var(--ink-muted); }
+  .lost__or a { color: var(--brass); text-underline-offset: 4px; display: inline-block; padding-block: 10px; }
 </style>

@@ -1,0 +1,129 @@
+---
+// The Research page: /en/research/ and /fr/recherche/. The quietest page: what CAGOULE is,
+// how it was built and checked, and exactly how far its status goes.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Section from '../work/Section.astro';
+import Envelope from './Envelope.astro';
+import { type Lang, dict, href, rich } from '../../lib/i18n';
+import { repo } from '../../lib/versions';
+import { GITHUB, mailto } from '../../lib/contact';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = dict(lang);
+const r = d.res;
+const site = Astro.site!;
+const version = repo('cagoule').version ?? 'v3.1.0';
+const CODE = 'https://github.com/slimissa/cagoule';
+const tools = [
+  { name: 'cagoule-pass', body: r.pass },
+  { name: 'cagoule-bench-v2', body: r.bench },
+  { name: 'cagoule-api', body: r.api },
+];
+
+// Software, honestly described: no paper, DOI or publication date exists yet, so none is claimed.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareSourceCode',
+  name: 'CAGOULE',
+  alternateName: r.expansion,
+  description: r.lead,
+  codeRepository: CODE,
+  version: version.replace(/^v/, ''),
+  programmingLanguage: ['C', 'Python'],
+  creativeWorkStatus: r.stamp,
+  url: new URL(href(lang, 'research'), site).href,
+  author: { '@type': 'Person', name: d.person.name, url: new URL(href(lang, 'home'), site).href, sameAs: [GITHUB] },
+};
+---
+<BaseLayout lang={lang} page="research" title={d.meta.research.title} description={d.meta.research.desc} jsonLd={jsonLd} mailSubject={d.mail.research}>
+  <section class="open wrap" aria-labelledby="res-title">
+    <div class="open__top">
+      <div>
+        <h1 id="res-title" class="open__title"><span class="rise"><span>{r.title}</span></span></h1>
+        <p class="open__exp" lang="fr">{r.expansion}</p>
+      </div>
+      <p class="stamp"><span>{r.stamp}</span></p>
+    </div>
+    <p class="status" role="note">{r.status}</p>
+    <p class="open__lead">{r.lead}</p>
+    <p class="open__rel">{r.release.replace('{version}', version)}</p>
+    <div class="open__actions">
+      <a class="btn btn--primary" href={mailto(d.mail.research)}><span>{r.ctaMail}</span></a>
+      <a class="btn" href={CODE} rel="noopener"><span>{r.ctaCode}</span></a>
+    </div>
+  </section>
+
+  <Section id="construction" title={r.buildTitle}>
+    <div class="prose">
+      <p>{r.origin}</p>
+      <p set:html={rich(lang, r.algebraic)} />
+      <p>{r.standard}</p>
+    </div>
+    <Envelope lang={lang} />
+  </Section>
+
+  <Section id="engineering" title={r.engTitle} tone="raised">
+    <div class="prose"><p set:html={rich(lang, r.engineering)} /></div>
+  </Section>
+
+  <Section id="validation" title={r.valTitle}>
+    <div class="prose"><p set:html={rich(lang, r.validation)} /></div>
+  </Section>
+
+  <Section id="status" title={r.limitsTitle} tone="raised">
+    <div class="prose">
+      <p set:html={rich(lang, r.limits)} />
+      <p set:html={rich(lang, r.speed)} />
+    </div>
+    <p class="preprint">{r.preprint}</p>
+  </Section>
+
+  <Section id="tools" title={r.toolsTitle}>
+    <ul class="tools">
+      {tools.map((t) => (
+        <li class="tool">
+          <h3 class="tool__name">{t.name}</h3>
+          <p class="tool__body" set:html={rich(lang, t.body)} />
+          <a class="tool__link" href={`https://github.com/slimissa/${t.name}`} rel="noopener">{r.repo}<span class="visually-hidden">, {t.name}</span></a>
+        </li>
+      ))}
+    </ul>
+  </Section>
+</BaseLayout>
+
+<style>
+  .open { padding-block: var(--space-9) var(--space-8); }
+  .open__top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-6); }
+  .open__title { font: 400 clamp(3.5rem, 10vw, 8rem)/0.92 var(--font-display); letter-spacing: 0.02em; }
+  .open__exp { margin-top: var(--space-3); font: italic 400 clamp(1rem, 1.6vw, 1.25rem)/1.4 var(--font-italic); color: var(--ink-muted); max-width: 44ch; }
+  /* A registrar's stamp: the one piece of type set in capitals, because that is what a stamp is. */
+  .stamp {
+    flex: none; transform: rotate(-4deg); padding: var(--space-3) var(--space-5);
+    border: 2px solid var(--brass); border-radius: var(--radius-hair); outline: 1px solid var(--brass); outline-offset: 3px;
+    color: var(--brass); font: 600 0.9375rem/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .status {
+    margin-top: var(--space-7); max-width: 72ch; padding: var(--space-4) var(--space-5);
+    border-left: 2px solid var(--brass); background: var(--surface-1);
+    font: 500 1rem/1.55 var(--font-sans);
+  }
+  .open__lead { margin-top: var(--space-6); max-width: 60ch; font: 400 clamp(1.1875rem, 1.6vw, 1.3125rem)/1.55 var(--font-sans); color: var(--ink-muted); text-wrap: pretty; }
+  .open__rel { margin-top: var(--space-4); font: 400 0.9375rem/1.4 var(--font-mono); }
+  .open__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-7); }
+  .prose { display: grid; gap: var(--space-4); max-width: 68ch; line-height: 1.7; }
+  .preprint {
+    display: inline-block; margin-top: var(--space-6); padding: var(--space-3) var(--space-5);
+    border: 1px dashed var(--line-control); border-radius: var(--radius-hair); color: var(--ink-muted);
+    font: 500 0.9375rem/1.3 var(--font-sans);
+  }
+  .tools { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .tool { display: grid; gap: var(--space-2) var(--space-6); padding-block: var(--space-5); border-bottom: 1px solid var(--line); }
+  .tool__name { font: 500 1.125rem/1.3 var(--font-mono); }
+  .tool__body { max-width: 64ch; line-height: 1.6; }
+  .tool__link { justify-self: start; padding-block: 10px; color: var(--brass); font: 500 0.9375rem/1.4 var(--font-sans); text-underline-offset: 4px; }
+  .tool__link:hover { color: var(--brass-bright); }
+  @media (min-width: 720px) {
+    .tool { grid-template-columns: 220px 1fr auto; align-items: baseline; }
+  }
+</style>

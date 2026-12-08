@@ -84,6 +84,7 @@ export const PATHS = {
   home: { en: '', fr: '' },
   work: { en: 'work', fr: 'parcours' },
   quantos: { en: 'quantos', fr: 'quantos' },
+  research: { en: 'research', fr: 'recherche' },
 } as const satisfies Record<string, Record<Lang, string>>;
 export type PageKey = keyof typeof PATHS;
 export const href = (lang: Lang, page: PageKey): string => {

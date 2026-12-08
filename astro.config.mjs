@@ -8,6 +8,7 @@ const PAGES = [
   { en: '', fr: '' },
   { en: 'work/', fr: 'parcours/' },
   { en: 'quantos/', fr: 'quantos/' },
+  { en: 'research/', fr: 'recherche/' },
 ];
 
 /** @param {string} pkg @param {string} file */

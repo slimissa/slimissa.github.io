@@ -1,0 +1,15 @@
+---
+// Pages whose slug differs by language: /en/work/ ↔ /fr/parcours/, /en/research/ ↔ /fr/recherche/.
+import WorkPage from '../../components/work/WorkPage.astro';
+import ResearchPage from '../../components/research/ResearchPage.astro';
+import { LANGS, PATHS, type Lang } from '../../lib/i18n';
+
+export function getStaticPaths() {
+  const pages = ['work', 'research'] as const;
+  return LANGS.flatMap((lang) => pages.map((page) => ({ params: { lang, slug: PATHS[page][lang] }, props: { page } })));
+}
+interface Props { page: 'work' | 'research' }
+const lang = Astro.params.lang as Lang;
+const { page } = Astro.props;
+---
+{page === 'work' ? <WorkPage lang={lang} /> : <ResearchPage lang={lang} />}

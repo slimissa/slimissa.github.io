@@ -1,20 +1,19 @@
 ---
 // The Work page: /en/work/ and /fr/parcours/. The recruiter's page, and the calmest on the site.
+// Rendered by src/pages/[lang]/[slug].astro, which owns the routes whose slug differs by language.
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Opener from '../../components/work/Opener.astro';
-import Section from '../../components/work/Section.astro';
-import Experience from '../../components/work/Experience.astro';
-import TermSheet from '../../components/work/TermSheet.astro';
-import Skills from '../../components/work/Skills.astro';
-import Background from '../../components/work/Background.astro';
-import CvPicker from '../../components/work/CvPicker.astro';
-import { LANGS, PATHS, type Lang, dict, href } from '../../lib/i18n';
+import Opener from './Opener.astro';
+import Section from './Section.astro';
+import Experience from './Experience.astro';
+import TermSheet from './TermSheet.astro';
+import Skills from './Skills.astro';
+import Background from './Background.astro';
+import CvPicker from './CvPicker.astro';
+import { type Lang, dict, href } from '../../lib/i18n';
 import { EMAIL, GITHUB, LINKEDIN } from '../../lib/contact';
 
-export function getStaticPaths() {
-  return LANGS.map((lang) => ({ params: { lang, work: PATHS.work[lang] } }));
-}
-const lang = Astro.params.lang as Lang;
+interface Props { lang: Lang }
+const { lang } = Astro.props;
 const d = dict(lang);
 const w = d.work;
 const site = Astro.site!;

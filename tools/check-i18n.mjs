@@ -12,6 +12,7 @@ const NAMES = [
   'Java 21', 'Spring Boot 3', 'Angular 17', 'Angular 18', 'PostgreSQL 16', 'Gradio 5',
   'SHA-256', 'Top 10', 'CodeClash v2.0', 'System Administration I',
   'ISO 4217', 'Apache 2.0',
+  'Mersenne-64', '64-bit', '64 bits', 'x86-64', 'AES-256-GCM', 'v1.5.0',
 ];
 const DATES = [/\b(0[1-9]|1[0-2])\/20\d\d\b/g, /\b20\d\d[–-]\d\d\b/g];
 const strip = (s) => DATES.reduce((t, re) => t.replace(re, ' '), NAMES.reduce((t, n) => t.split(n).join(' '), s.replace(/\{[^}]*\}/g, ' ')));
@@ -20,7 +21,7 @@ const E = new Map(flat(en));
 const F = new Map(flat(fr));
 const errors = [];
 const holes = (s) => [...s.matchAll(/\{([A-Za-z0-9_]+)(?:\|[^}]*)?\}/g)].map((m) => m[1]).sort().join(',');
-const bare = (s) => (strip(s).match(/(?<![\p{L}_])\d+(?![\p{L}_])/gu) ?? []).filter((n) => !/^20\d\d$/.test(n) && !allow.includes(n));
+const bare = (s) => (strip(s).match(/(?<![\p{L}\p{N}_])\d+(?![\p{L}\p{N}_])/gu) ?? []).filter((n) => !/^20\d\d$/.test(n) && !allow.includes(n));
 
 for (const [k, v] of E) {
   if (!F.has(k)) errors.push(`fr is missing ${k}`);

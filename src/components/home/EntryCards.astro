@@ -5,22 +5,21 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const d = dict(lang);
 const c = d.home.card;
-// href stays null until that page ships; the card then shows "Opening soon" instead of a link.
 const cards = [
   { title: c.workTitle, line: c.workLine, cta: c.workCta, href: href(lang, 'work') },
   { title: c.quantosTitle, line: c.quantosLine, cta: c.quantosCta, href: href(lang, 'quantos') },
-  { title: c.researchTitle, line: c.researchLine, cta: c.researchCta, href: null },
-] as { title: string; line: string; cta: string; href: string | null }[];
+  { title: c.researchTitle, line: c.researchLine, cta: c.researchCta, href: href(lang, 'research') },
+];
 ---
 <section class="cards wrap" aria-label={c.label}>
   <ul class="cards__grid">
     {cards.map((card) => (
       <li class="card">
         <h2 class="card__title">
-          {card.href ? <a class="card__link" href={card.href}>{card.title}</a> : card.title}
+          <a class="card__link" href={card.href}>{card.title}</a>
         </h2>
         <p class="card__line" set:html={rich(lang, card.line)} />
-        {card.href ? <span class="card__cta" aria-hidden="true">{card.cta}</span> : <span class="card__soon">{c.soon}</span>}
+        <span class="card__cta" aria-hidden="true">{card.cta}</span>
       </li>
     ))}
   </ul>
@@ -50,5 +49,4 @@ const cards = [
   .card__link::after { content: ''; position: absolute; inset: 0; }
   .card__line { color: var(--ink-muted); font-size: 0.9375rem; line-height: 1.6; }
   .card__cta { margin-top: auto; color: var(--brass); font: 500 0.9375rem/1.3 var(--font-sans); }
-  .card__soon { margin-top: auto; color: var(--ink-dim); font: 500 0.8125rem/1.3 var(--font-mono); }
 </style>
