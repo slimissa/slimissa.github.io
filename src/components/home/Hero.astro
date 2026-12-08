@@ -1,0 +1,99 @@
+---
+import { Picture } from 'astro:assets';
+import portrait from '../../assets/portrait-acm.jpg';
+import { type Lang, dict } from '../../lib/i18n';
+
+interface Props { lang: Lang }
+const d = dict(Astro.props.lang);
+---
+<section class="hero" aria-labelledby="who" data-lamp>
+  <div class="hero__inner wrap">
+    <div class="hero__text">
+      <h1 id="who" class="hero__name">{d.person.name}</h1>
+      <div class="hero__rule" aria-hidden="true"></div>
+      <p class="hero__role">
+        <span class="rise"><span class="d1">{d.home.hero.role}</span></span>
+        <span class="rise"><span class="d2">{d.home.hero.founder}</span></span>
+      </p>
+      <p class="hero__tagline" lang="en"><span class="rise"><span class="d3">{d.home.hero.tagline}</span></span></p>
+    </div>
+    <figure class="hero__portrait">
+      <Picture
+        src={portrait}
+        alt={d.home.hero.photoAlt}
+        widths={[280, 420, 560]}
+        sizes="(min-width: 720px) 280px, 200px"
+        formats={['avif', 'webp']}
+        loading="eager"
+        fetchpriority="high"
+        quality={72}
+      />
+    </figure>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; overflow: hidden; isolation: isolate; }
+  .hero::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(560px circle at var(--lx, 72%) var(--ly, 30%), var(--lamp-glow), transparent 70%);
+    animation: lamp-warm 900ms var(--ease-settle) 700ms both;
+  }
+  @keyframes lamp-warm { from { opacity: 0; } }
+  .hero__inner {
+    display: flex; flex-wrap: wrap; gap: var(--space-7); align-items: flex-end;
+    padding-block: clamp(4rem, 9vw, 6rem) clamp(3.5rem, 7vw, 5.5rem);
+  }
+  .hero__text { flex: 999 1 560px; min-width: 0; }
+  .hero__name {
+    font: 400 clamp(3.5rem, 9vw, 8rem)/0.92 var(--font-display);
+    letter-spacing: -0.02em; text-wrap: balance;
+  }
+  .hero__rule {
+    height: 1px; max-width: 560px; margin-top: var(--space-6); background: var(--brass);
+    transform-origin: left; animation: draw var(--dur-settle) var(--ease-settle) 300ms both;
+  }
+  @keyframes draw { from { transform: scaleX(0); } }
+  .hero__role { margin-top: var(--space-5); max-width: 62ch; color: var(--ink-muted); }
+  .hero__tagline {
+    margin-top: var(--space-3);
+    font: italic 400 clamp(1.375rem, 2.4vw, 1.75rem)/1.35 var(--font-italic);
+    color: var(--ink);
+  }
+  .d1 { animation-delay: 100ms; }
+  .d2 { animation-delay: 160ms; }
+  .d3 { animation-delay: 240ms; }
+  .hero__portrait { flex: 1 1 200px; max-width: 280px; }
+  .hero__portrait :global(img) {
+    width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover;
+    border-radius: var(--radius-panel); border: 1px solid var(--line);
+  }
+  @media (max-width: 719px) { .hero__portrait { max-width: 220px; } }
+</style>
+
+<script>
+  // The banker's lamp: a pool of warm light that trails the pointer with a little weight.
+  const el = document.querySelector<HTMLElement>('[data-lamp]');
+  const fine = matchMedia('(pointer: fine)').matches;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (el && fine && !still) {
+    let tx = 0.72, ty = 0.3, x = tx, y = ty, raf = 0;
+    const step = () => {
+      x += (tx - x) * 0.12; y += (ty - y) * 0.12;
+      el.style.setProperty('--lx', `${(x * 100).toFixed(2)}%`);
+      el.style.setProperty('--ly', `${(y * 100).toFixed(2)}%`);
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 ? requestAnimationFrame(step) : 0;
+    };
+    const aim = (px: number, py: number) => {
+      const r = el.getBoundingClientRect();
+      tx = (px - r.left) / r.width; ty = (py - r.top) / r.height;
+      if (!raf) raf = requestAnimationFrame(step);
+    };
+    el.addEventListener('pointermove', (e) => aim(e.clientX, e.clientY));
+    // Keyboard users: the lamp follows focus inside the hero.
+    el.addEventListener('focusin', (e) => {
+      const r = (e.target as HTMLElement).getBoundingClientRect();
+      aim(r.left + r.width / 2, r.top + r.height / 2);
+    });
+  }
+</script>

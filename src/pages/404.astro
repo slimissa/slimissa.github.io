@@ -1,0 +1,53 @@
+---
+// GitHub Pages serves one 404.html for every language, so this page carries both.
+// A tiny script puts the visitor's language first, judged from the URL they asked for.
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import { en } from '../i18n/en';
+import { fr } from '../i18n/fr';
+import { LOST_INIT, allowInline } from '../lib/inline';
+
+const init = allowInline(Astro, LOST_INIT);
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{en.meta.notFound.title}</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Font cssVariable="--ff-display" preload />
+    <Font cssVariable="--ff-sans" />
+    <Font cssVariable="--ff-mono" />
+    <script is:inline set:html={init}></script>
+  </head>
+  <body>
+    <main id="main" class="lost wrap">
+      <div class="lost__langs">
+        <section class="lost__lang" lang="en" aria-labelledby="lost-en">
+          <h1 id="lost-en" class="lost__code">{en.err.code}</h1>
+          <p class="lost__body">{en.err.body}</p>
+          <a class="btn btn--primary" href="/en/">{en.err.home}</a>
+        </section>
+        <section class="lost__lang lost__lang--fr" lang="fr" aria-labelledby="lost-fr">
+          <h1 id="lost-fr" class="lost__code">{fr.err.code}</h1>
+          <p class="lost__body">{fr.err.body}</p>
+          <a class="btn" href="/fr/">{fr.err.home}</a>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
+
+<style>
+  .lost { min-height: 100vh; display: grid; align-content: center; padding-block: var(--space-9); }
+  .lost__langs { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+  .lost__lang { flex: 1 1 320px; display: grid; gap: var(--space-4); justify-items: start; }
+  :global(.fr-first) .lost__lang--fr { order: -1; }
+  .lost__code {
+    font: 500 0.875rem/1.4 var(--font-mono); letter-spacing: 0.04em; color: var(--brass);
+    border-top: 1px solid var(--brass); padding-top: var(--space-3);
+  }
+  .lost__body { font: 400 clamp(1.75rem, 3.2vw, 2.5rem)/1.2 var(--font-display); max-width: 22ch; }
+</style>

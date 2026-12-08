@@ -1,0 +1,42 @@
+---
+// The root sends visitors to their language: a saved choice first, then the browser's
+// languages, then English. Without JavaScript, the two links below do the same job.
+import '../styles/global.css';
+import { en } from '../i18n/en';
+import { fr } from '../i18n/fr';
+import { ROOT_REDIRECT, allowInline } from '../lib/inline';
+
+const init = allowInline(Astro, ROOT_REDIRECT);
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{en.meta.root.title}</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://slimissa.github.io/en/" />
+    <link rel="alternate" hreflang="en" href="https://slimissa.github.io/en/" />
+    <link rel="alternate" hreflang="fr" href="https://slimissa.github.io/fr/" />
+    <link rel="alternate" hreflang="x-default" href="https://slimissa.github.io/en/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline set:html={init}></script>
+  </head>
+  <body>
+    <main class="root wrap">
+      <p class="root__name">Mohamed Salim Issa</p>
+      <p class="root__choose">{en.root.choose} · <span lang="fr">{fr.root.choose}</span></p>
+      <p class="root__links">
+        <a class="btn" href="/en/" hreflang="en">English</a>
+        <a class="btn" href="/fr/" hreflang="fr" lang="fr">Français</a>
+      </p>
+    </main>
+  </body>
+</html>
+
+<style>
+  .root { min-height: 100vh; display: grid; place-content: center; gap: var(--space-4); text-align: center; }
+  .root__name { font: 400 clamp(2.5rem, 7vw, 4.5rem)/1 var(--font-display); }
+  .root__choose { color: var(--ink-muted); }
+  .root__links { display: flex; justify-content: center; gap: var(--space-3); }
+</style>

@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/home/Hero.astro';
+import EntryCards from '../../components/home/EntryCards.astro';
+import ReleaseBoard from '../../components/home/ReleaseBoard.astro';
+import { LANGS, type Lang, dict } from '../../lib/i18n';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const d = dict(lang);
+const site = Astro.site!;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: d.person.name,
+  url: new URL(`/${lang}/`, site).href,
+  image: new URL('/og/home-en.png', site).href,
+  jobTitle: d.person.jobTitle,
+  email: 'mailto:slimissabara@gmail.com',
+  address: { '@type': 'PostalAddress', addressLocality: 'Kairouan', addressCountry: 'TN' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'ENISo, University of Sousse' },
+  knowsLanguage: ['ar', 'en', 'fr', 'de'],
+  sameAs: ['https://github.com/slimissa', 'https://www.linkedin.com/in/mohamed-salim-issa-a8536a365/'],
+};
+---
+<BaseLayout lang={lang} page="home" title={d.meta.home.title} description={d.meta.home.desc} jsonLd={jsonLd}>
+  <Hero lang={lang} />
+  <EntryCards lang={lang} />
+  <ReleaseBoard lang={lang} />
+</BaseLayout>
