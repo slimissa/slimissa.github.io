@@ -1,0 +1,13 @@
+# gitleaks: the default rules, plus one reviewed false positive.
+# "generic-api-key" fires on prose such as "HKDF-SHA256 key expansion, ChaCha20-Poly1305 authenticated
+# encryption" (src/i18n/en.ts, the CAGOULE page): the word "key" followed by a cipher name. Only that
+# exact cipher name is allowed, and only as the matched secret; every other finding still fails CI.
+title = "slimissa.github.io"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Cipher names in the site's prose, not secrets"
+regexTarget = "secret"
+regexes = ['''^ChaCha20-Poly1305$''']
