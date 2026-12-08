@@ -8,6 +8,10 @@ updates:
       time: '05:23'
     open-pull-requests-limit: 5
     versioning-strategy: increase
+    ignore:
+      # @astrojs/check supports TypeScript 5 and 6 only; TypeScript 7 breaks `npm ci`.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     groups:
       astro:
         patterns: ['astro', '@astrojs/*']
