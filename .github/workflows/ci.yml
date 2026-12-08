@@ -33,8 +33,10 @@ jobs:
           node-version-file: .nvmrc
       - name: Install (lockfile only, no install scripts)
         run: npm ci --ignore-scripts
-      - name: Check registry signatures of every package
-        run: npm audit signatures
+      # npm 10 (bundled with Node 22) cannot verify some newer provenance attestations
+      # (EMISSINGSIGNATUREKEY on lru-cache@11.5.4); npm 11 can. Pinned, and only used for this check.
+      - name: Check registry signatures and provenance of every package
+        run: npx --yes npm@11.21.3 audit signatures
       - name: Design tokens match tokens.json
         run: node tools/build-tokens.mjs --check
       - name: Types, facts register and dictionaries

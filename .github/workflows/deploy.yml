@@ -34,7 +34,10 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: npm ci --ignore-scripts
-      - run: npm audit signatures
+      # npm 10 (bundled with Node 22) cannot verify some newer provenance attestations
+      # (EMISSINGSIGNATUREKEY on lru-cache@11.5.4); npm 11 can. Pinned, and only used for this check.
+      - name: Check registry signatures and provenance of every package
+        run: npx --yes npm@11.21.3 audit signatures
       - name: Same gates as CI, minus the browser runs
         run: |
           node tools/build-tokens.mjs --check
