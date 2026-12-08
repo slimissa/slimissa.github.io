@@ -89,7 +89,7 @@ const layers = [
 
   /* Assembly: the ground first, then each layer settles on top; the sentinel arrives last. */
   .stk[data-armed] :is(.stk__layer, .stk__side) { opacity: 0; transform: translateY(18px); }
-  .stk[data-armed] .stk__side { transform: translateX(18px); }
+  @media (min-width: 960px) { .stk[data-armed] .stk__side { transform: translateX(18px); } }
   .stk :is(.stk__layer, .stk__side) {
     transition: opacity var(--dur-settle) var(--ease-settle), transform var(--dur-settle) var(--ease-settle);
   }

@@ -100,7 +100,9 @@ export default defineConfig({
         "base-uri 'none'",
         "form-action 'none'",
         "object-src 'none'",
-        'upgrade-insecure-requests',
+        // No upgrade-insecure-requests: GitHub Pages already serves only HTTPS and every resource is
+        // same-origin, so it changed nothing live, while Safari applied it to http://localhost and
+        // broke local previews and the WebKit tests.
       ],
     },
   },
