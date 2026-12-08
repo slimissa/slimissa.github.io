@@ -1,0 +1,12 @@
+# Link checker settings, shared by CI (built files) and the weekly monitor (live site).
+max_concurrency = 8
+timeout = 20
+max_retries = 3
+accept = ["200..=299", "429"]
+include_mail = false
+exclude = [
+  # LinkedIn answers robots with HTTP 999.
+  "^https://(www\\.)?linkedin\\.com/",
+  # Canonical, hreflang and og:url point at the live site, which is checked by the monitor instead.
+  "^https://slimissa\\.github\\.io/",
+]
