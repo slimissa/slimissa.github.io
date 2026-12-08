@@ -1,0 +1,111 @@
+// Dictionnaire français. Mêmes clés que en.ts : TypeScript refuse la compilation sinon.
+import type { Dict } from './en';
+
+export const fr: Dict = {
+  meta: {
+    home: {
+      title: 'Mohamed Salim Issa, élève ingénieur et fondateur de QuantOS (projet)',
+      desc: "Élève ingénieur à l'ENISo. Backend, sécurité, systèmes, et QuantOS : des données de référence vérifiables pour la finance quantitative.",
+    },
+    notFound: { title: 'Page radiée, Mohamed Salim Issa' },
+    root: { title: 'Mohamed Salim Issa' },
+  },
+  person: {
+    name: 'Mohamed Salim Issa',
+    jobTitle: 'Élève ingénieur ; fondateur de QuantOS (projet)',
+  },
+  nav: {
+    skip: 'Aller au contenu',
+    main: 'Principale',
+    home: 'Accueil',
+    work: 'Parcours',
+    quantos: 'QuantOS',
+    research: 'Recherche',
+  },
+  lang: {
+    switch: 'EN',
+    aria: 'EN, read this page in English',
+  },
+  theme: {
+    toLight: 'Passer au thème clair',
+    toDark: 'Passer au thème sombre',
+  },
+  ticker: {
+    aria: 'Bandeau : versions des registres et nombres de tests',
+    pause: 'Mettre le bandeau en pause',
+    play: 'Relancer le bandeau',
+    today: "mis à jour aujourd'hui",
+    daysAgo: 'mis à jour il y a {n} jours',
+    oneDayAgo: 'mis à jour hier',
+    since: 'depuis le {date}',
+    pending: 'publication à venir',
+    tests: '{n} tests',
+    exchanges: '{F24} bourses',
+    research: 'recherche',
+    newThisWeek: 'nouveau cette semaine',
+  },
+  contact: {
+    title: 'Parlons-en.',
+    lead: "Un stage, une collaboration ou une question sur mes travaux : l'e-mail est le plus rapide.",
+    email: "M'écrire",
+    copy: "Copier l'adresse",
+    copied: 'Adresse copiée',
+    copyFailed: "La copie a échoué. Sélectionnez l'adresse et copiez-la.",
+    linkedin: 'LinkedIn',
+    github: 'GitHub',
+  },
+  footer: {
+    dataAsOf: 'Données au {date}',
+    dataStale: 'Données en direct indisponibles lors du build ; versions enregistrées le {date}.',
+    audit: 'Mode audit',
+    auditHint: 'Appuyez sur A pour afficher la source de chaque chiffre.',
+    auditOn: 'Mode audit activé : chaque chiffre affiche sa source.',
+    auditOff: 'Mode audit désactivé.',
+    built: 'Construit avec Astro. Aucun traceur, aucun cookie.',
+    copyright: '© {year} Mohamed Salim Issa',
+  },
+  mail: {
+    home: 'Bonjour depuis votre site',
+  },
+  home: {
+    hero: {
+      role: 'Élève ingénieur en Génie des Télécommunications Embarquées, ENISo.',
+      founder: 'Fondateur de QuantOS (projet).',
+      tagline: 'Lookahead bias should be a compile error.',
+      photoAlt: "Mohamed Salim Issa lors d'un événement ACM ENISo",
+    },
+    card: {
+      label: 'Où aller ensuite',
+      workTitle: 'Parcours',
+      workLine: '{F01|Deux stages} en 2026, à la BNA et chez Move2Cloud. À la recherche d\'un PFE.',
+      workCta: 'Voir mon parcours',
+      quantosTitle: 'QuantOS',
+      quantosLine: '{F20|Six registres publics}, {F24} bourses, une même discipline de publication.',
+      quantosCta: 'Découvrir QuantOS',
+      researchTitle: 'Recherche',
+      researchLine: 'CAGOULE, un cryptosystème algébrique hybride. Manuscrit en préparation.',
+      researchCta: 'En savoir plus sur CAGOULE',
+      soon: 'Bientôt en ligne',
+    },
+    board: {
+      title: 'Versions en direct',
+      lead: 'La version publiée de chaque registre, lue sur GitHub à chaque construction du site.',
+      colRegistry: 'Registre',
+      colVersion: 'Version',
+      colSince: 'Depuis',
+      colUpdated: 'Dernière mise à jour',
+      unreleased: 'Publication à venir',
+      flipAgain: 'Rejouer',
+      latest: 'Dernières versions',
+      upKey: '▲ signale une nouvelle version au cours des {days} derniers jours.',
+    },
+  },
+  err: {
+    code: 'ERR 404 · PAGE RADIÉE',
+    body: "Cette page n'est plus cotée. Elle a peut-être été déplacée, ou le lien est erroné.",
+    home: "Retour à l'accueil",
+  },
+  root: {
+    choose: 'Choisissez une langue',
+  },
+};
