@@ -82,6 +82,40 @@ jobs:
           path: playwright-report
           retention-days: 7
 
+  # Firefox (the owner's browser) and WebKit (Safari). Reported, not yet required by branch
+  # protection: once it has run green for a while, add "engines" to scripts/protect.sh.
+  engines:
+    name: engines
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Install Firefox and WebKit for Playwright
+        run: npx playwright install --with-deps firefox webkit
+      - name: The same tests in Firefox and WebKit
+        env:
+          PW_ALL_BROWSERS: '1'
+        run: npx playwright test --project=firefox --project=webkit
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-engines
+          path: playwright-report
+          retention-days: 7
+
   lighthouse:
     name: lighthouse
     needs: verify
