@@ -39,12 +39,12 @@ npm run preview
 
 | Command | What it checks |
 | --- | --- |
-| `npm run check` | Types, the facts register, and the EN/FR dictionaries (same keys, same placeholders, no bare numbers) |
+| `npm run check` | Types, the facts register, the EN/FR dictionaries (same keys, same placeholders, no bare numbers), and security.txt not expiring |
 | `node tools/build-tokens.mjs --check` | `tokens.css` matches `tokens.json` |
 | `npm run test:html` | Every built page is valid HTML |
-| `npm run test:a11y` | Playwright: axe (WCAG 2.2 AA) on every page in both themes, CSP violations, console errors, keyboard behaviour, phone layout |
+| `npm run test:a11y` | Playwright: axe (WCAG 2.2 AA) on every page in both themes, CSP violations, console errors, keyboard focus on every tab stop, the site without JavaScript, 200% zoom, forced colours, phone layout. `PW_ALL_BROWSERS=1` adds Firefox and WebKit (CI runs them in the `engines` job) |
 | `npm run test:lighthouse` | Lighthouse: at least 95 in every category, under 50 KB of script, no third parties |
-| `npm run og` | Re-renders the social preview images in `public/og/` (run after changing the name, role or tagline) |
+| `npm run og` | Re-renders the social preview images in `public/og/`, one per section and language (run after changing a title or lead) |
 
 CI runs all of them, plus a link check. Security scanning runs gitleaks, CodeQL, zizmor on the workflows, and dependency review on pull requests. A weekly job re-checks the live site and opens an issue if anything drops.
 
@@ -63,6 +63,26 @@ tests/             Playwright tests
 scripts/protect.sh branch protection for main
 ```
 
+## Maintenance
+
+**Add or update a number.** Add a line to [`src/data/facts.json`](src/data/facts.json): a label, the value (or `text` in both languages), the source and the date you read it. Use it in a dictionary as `{F50}` (prints the value) or `{F50|fifty}` (prints the words, keeps the source for audit mode). `npm run check` fails on an unknown fact, an unsourced fact, or a bare number in the copy. When a fact was read from a registry README ("registry 1.9.7"), the check warns as soon as that registry releases a new version, so you know to re-read it.
+
+**Change the copy.** Edit [`src/i18n/en.ts`](src/i18n/en.ts) and [`src/i18n/fr.ts`](src/i18n/fr.ts) together: TypeScript and `check-i18n` fail if a key or a placeholder is missing on one side. Write French with plain spaces before `: ; ? !`; the build turns them into the right no-break spaces.
+
+**Add a page.** Add its slug per language to `PATHS` in [`src/lib/i18n.ts`](src/lib/i18n.ts) and to `PAGES` in [`astro.config.mjs`](astro.config.mjs) (sitemap alternates), build it from `BaseLayout`, add it to the menu in `Header.astro`, then add its URLs to `PAGES` in the two test files and to both `lighthouserc*.json`. Run `npm run og` after adding a card for it in `tools/make-og.mjs`.
+
+**Add a registry.** Once it is listed in the profile repository's `data/versions.json`, add its name to `REGISTRIES` in [`src/lib/versions.ts`](src/lib/versions.ts) (board and ticker), a card in `src/components/quantos/Registries.astro` with its facts, and a row in the roadmap.
+
+**What runs by itself.**
+- *Deploy*, every hour at minute 17 and on every push: rebuilds with the latest registry versions and publishes.
+- *Keepalive*, weekly: re-enables the scheduled workflows, which GitHub turns off after 60 days without activity.
+- *Monitor*, weekly: Lighthouse and the link checker on the live pages. Run it by hand with `gh workflow run monitor.yml`.
+- *Security* (weekly and on every push), *Scorecard* (weekly), *Dependabot* (weekly, grouped).
+
+**When the monitor opens an issue.** Open the run linked in the issue. A Lighthouse failure: download the `lighthouse` artifact of a CI run and read the failing page's report (`gh run download <id> -n lighthouse`). A broken link: fix or remove it, or add it to `lychee.toml` if the site blocks robots. Close the issue with the commit that fixes it.
+
+**Once a year.** Renew `Expires` in [`public/.well-known/security.txt`](public/.well-known/security.txt) (the check fails 30 days before it lapses) and update the copyright year if the footer has not already.
+
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The words and the photograph are not: they are © Mohamed Salim Issa, all rights reserved.
+The code is under the [MIT licence](LICENSE). The words, the photograph and the CV PDFs are not: they are © Mohamed Salim Issa, all rights reserved.

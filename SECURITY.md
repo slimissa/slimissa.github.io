@@ -26,3 +26,7 @@ This is a one-person repository, so a few [OpenSSF Scorecard](https://scorecard.
 - **Contributors**: the check looks for contributors from several organisations.
 - **Signed-Releases** and **Packaging**: the site is deployed, not released as a package.
 - **Fuzzing**: there is no parser or input-handling code that would benefit from it.
+- **Maintained**: scores 0 until the repository is 90 days old (from March 2027 it counts recent commits).
+- **Vulnerabilities**: one moderate advisory (glob, GHSA-c6wh-w8c3-cv3g) sits in a development-only
+  dependency of Lighthouse CI. It never reaches the published site, the vulnerable code path (braces
+  in a root path) does not occur here, and the alert is dismissed as a tolerable risk with that reason.

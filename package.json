@@ -14,7 +14,7 @@
     "dev": "npm run tokens && astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check && node tools/check-facts.mjs && node tools/check-i18n.mjs",
+    "check": "astro check && node tools/check-facts.mjs && node tools/check-i18n.mjs && node tools/check-security-txt.mjs",
     "test:html": "html-validate \"dist/**/*.html\"",
     "test:a11y": "playwright test",
     "test:lighthouse": "lhci autorun",
