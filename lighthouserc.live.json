@@ -3,7 +3,9 @@
     "collect": {
       "url": [
         "https://slimissa.github.io/en/",
-        "https://slimissa.github.io/fr/"
+        "https://slimissa.github.io/fr/",
+        "https://slimissa.github.io/en/work/",
+        "https://slimissa.github.io/fr/parcours/"
       ],
       "numberOfRuns": 3,
       "settings": {

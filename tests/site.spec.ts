@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const PAGES = ['/en/', '/fr/', '/404.html'];
+const PAGES = ['/en/', '/fr/', '/en/work/', '/fr/parcours/', '/404.html'];
 const THEMES = ['dark', 'light'] as const;
 
 /** Fails on any console error, including Content-Security-Policy violations. */
@@ -46,12 +46,14 @@ test('home: lang, hreflang, canonical and JSON-LD are right in both languages', 
   }
 });
 
-test('home: no phone number, and QuantOS is described as a project', async ({ page }) => {
-  for (const lang of ['en', 'fr']) {
-    await page.goto(`/${lang}/`);
+test('no phone number on any page, and QuantOS is described as a project', async ({ page }) => {
+  for (const path of ['/en/', '/fr/', '/en/work/', '/fr/parcours/']) {
+    await page.goto(path);
     const text = (await page.locator('body').innerText()).toLowerCase();
     expect(text).not.toMatch(/\+216|\b\d{2}[ .]?\d{3}[ .]?\d{3}\b/); // no phone number, in any spacing
-    for (const word of ['startup', 'company', 'customers', 'funding', 'cto']) {
+    // "startup" is allowed once on Work, for the freelance client; never next to QuantOS.
+    expect(text).not.toMatch(/quantos[^.]*\b(startup|company|inc\.|customers|funding)\b/);
+    for (const word of ['company', 'customers', 'funding', 'cto']) {
       expect(text).not.toMatch(new RegExp(`\\b${word}\\b`));
     }
   }
@@ -102,5 +104,39 @@ test('phone: nothing overflows the screen sideways', async ({ page }, info) => {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
+  }
+});
+
+test('work: reachable from the nav and the home card, and the language switch keeps the page', async ({ page }) => {
+  await page.goto('/en/');
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Work' }).click();
+  await expect(page).toHaveURL(/\/en\/work\/$/);
+  await expect(page.getByRole('link', { name: 'Work' })).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('link', { name: /lire cette page en français/i }).click();
+  await expect(page).toHaveURL(/\/fr\/parcours\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Parcours');
+  await page.goto('/fr/');
+  await page.getByRole('link', { name: 'Parcours' }).last().click();
+  await expect(page).toHaveURL(/\/fr\/parcours\/$/);
+});
+
+test('work: every CV link points at a PDF that exists', async ({ page, request }) => {
+  await page.goto('/en/work/');
+  const links = page.locator('a[href^="/cv/"]');
+  await expect(links).toHaveCount(8);
+  for (const h of await links.evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''))) {
+    const r = await request.get(h);
+    expect(r.status(), h).toBe(200);
+    expect((await r.body()).subarray(0, 5).toString()).toBe('%PDF-');
+  }
+});
+
+test('work: private projects have no repository link and offer an email instead', async ({ page }) => {
+  await page.goto('/en/work/');
+  for (const name of ['Tempus', 'LAS_Shell']) {
+    const sheet = page.locator('article', { has: page.getByRole('heading', { name, exact: true }) });
+    await expect(sheet.getByText('Private, in development')).toBeVisible();
+    await expect(sheet.locator('a[href*="github.com"]')).toHaveCount(0);
+    await expect(sheet.locator('a[href^="mailto:"]')).toHaveAttribute('href', new RegExp(`subject=${encodeURIComponent(name)}`));
   }
 });
