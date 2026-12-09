@@ -39,7 +39,7 @@ npm run preview
 
 | Command | What it checks |
 | --- | --- |
-| `npm run check` | Types, the facts register, the EN/FR dictionaries (same keys, same placeholders, no bare numbers), and security.txt not expiring |
+| `npm run check` | Types, the facts register, the EN/FR dictionaries (same keys, same placeholders, no bare numbers), security.txt not expiring, and AA contrast for every text colour on every surface in both themes |
 | `node tools/build-tokens.mjs --check` | `tokens.css` matches `tokens.json` |
 | `npm run test:html` | Every built page is valid HTML |
 | `npm run test:a11y` | Playwright: axe (WCAG 2.2 AA) on every page in both themes, CSP violations, console errors, keyboard focus on every tab stop, the site without JavaScript, 200% zoom, forced colours, phone layout. `PW_ALL_BROWSERS=1` adds Firefox and WebKit (CI runs them in the `engines` job) |
