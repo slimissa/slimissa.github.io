@@ -26,7 +26,7 @@
     "@fontsource/ibm-plex-sans": "5.3.1",
     "@fontsource/libre-caslon-display": "5.3.1",
     "@fontsource/libre-caslon-text": "5.3.1",
-    "astro": "7.4.14",
+    "astro": "7.5.0",
     "sharp": "0.35.6"
   },
   "devDependencies": {
